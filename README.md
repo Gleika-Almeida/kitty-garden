@@ -57,12 +57,24 @@ software engineering principles.
 
 - [Game Design Document](docs/game-design.md)
 - [Development Roadmap](docs/roadmap.md)
+- [Software Requirements Specification](docs/requirements.md)
+
 
 ## Development Status
 
 Phase 01 — Game Concept and Design.
 
 This project is currently in its planning phase.
+A playable version is not available yet.
+
+
+Phase 02 — Requirements Engineering.
+
+The game concept and initial software requirements
+have been documented.
+
+The next phase is software modeling and architecture.
+
 A playable version is not available yet.
 
 ## Academic Context
