@@ -20,17 +20,23 @@
 
 ## Phase 03 — Software Modeling
 
-- [ ] Create use case diagrams.
-- [ ] Create the UML class diagram.
-- [ ] Define class responsibilities.
-- [ ] Document the software architecture.
+
+- [x] Create use case diagram.
+- [x] Create UML class diagram.
+- [x] Define class responsibilities.
+- [x] Create state machine diagram.
+- [x] Create sequence diagram.
+- [x] Document software architecture.
+- [x] Review UML models.
 
 ## Phase 04 — Project Setup
 
-- [ ] Configure PyCharm.
+- [ ] Verify Python installation.
+- [ ] Configure PyCharm interpreter.
 - [ ] Create the virtual environment.
 - [ ] Install Pygame.
 - [ ] Configure project dependencies.
+- [ ] Validate the development environment.
 
 ## Phase 05 — Game Core
 
