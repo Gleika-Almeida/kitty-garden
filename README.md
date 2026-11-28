@@ -45,7 +45,7 @@ software engineering principles.
 ## Planned Technologies
 
 - Python
-- Pygame
+- pygame
 - SQLite
 - Pytest
 - PyInstaller
@@ -58,6 +58,7 @@ software engineering principles.
 - [Game Design Document](docs/game-design.md)
 - [Development Roadmap](docs/roadmap.md)
 - [Software Requirements Specification](docs/requirements.md)
+- [Development Environment Setup](docs/setup.md)
 
 
 ## Development Status

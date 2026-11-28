@@ -31,12 +31,12 @@
 
 ## Phase 04 — Project Setup
 
-- [ ] Verify Python installation.
-- [ ] Configure PyCharm interpreter.
-- [ ] Create the virtual environment.
-- [ ] Install Pygame.
-- [ ] Configure project dependencies.
-- [ ] Validate the development environment.
+- [x] Verify Python installation.
+- [x] Configure PyCharm interpreter.
+- [x] Create the virtual environment.
+- [x] Install pygame.
+- [x] Configure project dependencies.
+- [x] Validate the development environment.
 
 ## Phase 05 — Game Core
 
