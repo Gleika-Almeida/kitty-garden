@@ -78,6 +78,43 @@ The next phase is software modeling and architecture.
 
 A playable version is not available yet.
 
+Phase 03 — Game Core Implementation (Completed).
+
+Implemented features:
+
+- Modular Python package structure.
+- Centralized game configuration.
+- GameState enumeration.
+- Object-oriented application lifecycle.
+- Encapsulation and read-only properties.
+- Application entry point.
+- Initial automated unit tests.
+
+The next phase introduces the graphical window,
+event handling, and the main game loop.
+
+A playable version is not available yet.
+
+## Running the Project
+
+Activate the virtual environment and run:
+
+    python main.py
+
+## Running Tests
+
+Run the automated unit test suite:
+
+    python -m unittest discover -s tests -v
+
+The initial test suite validates:
+
+- Initial game state.
+- Initial running status.
+- Application startup.
+- Game state changes.
+- Application shutdown.
+
 ## Academic Context
 
 This project is being developed as part of the

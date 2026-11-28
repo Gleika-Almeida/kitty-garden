@@ -40,17 +40,28 @@
 
 ## Phase 05 — Game Core
 
-- [ ] Create the Python package.
-- [ ] Implement main.py.
-- [ ] Implement the Game class.
+- [x] Create the Python package.
+- [x] Implement centralized settings.
+- [x] Implement GameState enumeration.
+- [x] Implement the initial Game class.
+- [x] Implement the application entry point.
+- [x] Implement initial unit tests.
+- [x] Validate the game core.
+- [x] Update project documentation.
+
+## Phase 06 — Main Window and Game Loop
+
+- [ ] Initialize Pygame.
 - [ ] Create the main window.
+- [ ] Configure the window title and dimensions.
 - [ ] Implement the game loop.
-
-## Phase 06 — Menu and Assets
-
-- [ ] Select licensed assets.
-- [ ] Implement the main menu.
-- [ ] Add keyboard navigation.
+- [ ] Implement event handling.
+- [ ] Implement frame rendering.
+- [ ] Configure FPS control.
+- [ ] Implement Delta Time.
+- [ ] Implement controlled application shutdown.
+- [ ] Update automated tests.
+- [ ] Validate the graphical application.
 
 ## Phase 07 — Entities and Gameplay
 
