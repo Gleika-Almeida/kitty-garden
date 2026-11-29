@@ -13,6 +13,10 @@ def main() -> None:
         # Inicia a aplicação
         game.run()
 
+    except KeyboardInterrupt:
+        # Trata a interrupção pelo usuário
+        print("\nGame interrupted by the user.")
+
     finally:
         # Garante a execução da rotina de encerramento
         game.quit()
