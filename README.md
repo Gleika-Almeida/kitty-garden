@@ -59,6 +59,8 @@ software engineering principles.
 - [Development Roadmap](docs/roadmap.md)
 - [Software Requirements Specification](docs/requirements.md)
 - [Development Environment Setup](docs/setup.md)
+- [Game Loop Architecture](docs/game-loop.md)
+- [Testing Strategy](docs/testing.md)
 
 
 ## Development Status
@@ -114,6 +116,33 @@ The initial test suite validates:
 - Application startup.
 - Game state changes.
 - Application shutdown.
+
+## Current Features
+
+- Pygame graphical window
+- Application lifecycle management
+- Main game loop
+- Game state management
+- Keyboard event handling
+- State-based text rendering
+- FPS monitoring
+- Delta time management
+- Controlled application shutdown
+- Exception handling
+- Automated unit testing
+
+## Testing
+
+The project currently includes 41 passing automated unit tests.
+
+Run the complete test suite:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The testing strategy uses Python's standard unittest and unittest.mock libraries.
+
 
 ## Academic Context
 
