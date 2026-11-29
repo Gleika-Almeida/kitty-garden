@@ -61,6 +61,7 @@ software engineering principles.
 - [Development Environment Setup](docs/setup.md)
 - [Game Loop Architecture](docs/game-loop.md)
 - [Testing Strategy](docs/testing.md)
+- [Art Direction](docs/art-direction.md)
 
 
 ## Development Status

@@ -49,7 +49,18 @@
 - [x] Validate the game core.
 - [x] Update project documentation.
 
-## Phase 06 — Main Window and Game Loop
+## Phase 06 - Assets and Visual Identity
+
+- [x] 07.1 - Art direction and visual identity
+- [ ] 07.2 - Asset selection and licensing
+- [ ] 07.3 - Asset directory organization
+- [ ] 07.4 - Asset manager implementation
+- [ ] 07.5 - Sprite loading and scaling
+- [ ] 07.6 - Environment and parallax scrolling
+- [ ] 07.7 - Automated testing
+- [ ] 07.8 - Documentation and versioning
+
+## Phase 07 — Main Window and Game Loop
 
 - [ ] Initialize Pygame.
 - [ ] Create the main window.
@@ -63,7 +74,7 @@
 - [ ] Update automated tests.
 - [ ] Validate the graphical application.
 
-## Phase 07 — Entities and Gameplay
+## Phase 08 — Entities and Gameplay
 
 - [ ] Implement the abstract Entity class.
 - [ ] Implement the EntityFactory.
@@ -73,7 +84,7 @@
 - [ ] Implement collision detection.
 - [ ] Implement game rules.
 
-## Phase 08 — Additional Features
+## Phase 09 — Additional Features
 
 - [ ] Implement endless progression.
 - [ ] Add sound and music.
@@ -81,7 +92,7 @@
 - [ ] Implement the high scores screen.
 - [ ] Implement local multiplayer.
 
-## Phase 09 — Quality and Distribution
+## Phase 10 — Quality and Distribution
 
 - [ ] Implement automated tests.
 - [ ] Configure code quality tools.
@@ -90,7 +101,7 @@
 - [ ] Validate the Windows build.
 - [ ] Prepare the final ZIP package.
 
-## Phase 10 — Release
+## Phase 11 — Release
 
 - [ ] Finalize the documentation.
 - [ ] Add gameplay screenshots.
