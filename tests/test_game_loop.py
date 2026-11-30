@@ -69,7 +69,11 @@ class TestGameLoop(unittest.TestCase):
 
                 self.game.run()
 
-    def test_initialize_graphical_resources(self) -> None:
+    @patch.object(Game, "_get_font_path", return_value=None)
+    def test_initialize_graphical_resources(
+            self,
+            mock_font_path
+    ) -> None:
         # Simula as dependências gráficas do Pygame
         with patch("game.game.pygame.init") as mock_init, \
                 patch("game.game.pygame.display.set_mode") as mock_display, \

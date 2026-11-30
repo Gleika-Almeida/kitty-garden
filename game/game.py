@@ -4,6 +4,7 @@ import pygame
 
 from game.game_state import GameState
 from game.asset_manager import AssetManager
+from pathlib import Path
 from game.settings import (
     GAME_TITLE,
     WINDOW_SIZE,
@@ -17,6 +18,8 @@ from game.settings import (
     TITLE_FONT_SIZE,
     SUBTITLE_FONT_SIZE,
     BODY_FONT_SIZE,
+    TITLE_FONT_PATH,
+    BODY_FONT_PATH,
     SHOW_FPS,
     MAX_DELTA_TIME,
 )
@@ -45,9 +48,9 @@ class Game:
         self._body_font: pygame.font.Font | None = None
 
     def _initialize(self) -> None:
-        """Initializes pygame and graphical resources."""
+        """Initializes Pygame and graphical resources."""
 
-        # Inicializa os módulos do pygame
+        # Inicializa os módulos do Pygame
         pygame.init()
 
         # Cria a janela principal
@@ -59,23 +62,37 @@ class Game:
         # Inicializa o controlador de FPS
         self._clock = pygame.time.Clock()
 
+        # Resolve os caminhos das fontes
+        title_path = self._get_font_path(TITLE_FONT_PATH)
+        body_path = self._get_font_path(BODY_FONT_PATH)
+
         # Carrega a fonte dos títulos
         self._title_font = self._asset_manager.load_font(
-            None,
+            title_path,
             TITLE_FONT_SIZE
         )
 
         # Carrega a fonte dos subtítulos
         self._subtitle_font = self._asset_manager.load_font(
-            None,
+            body_path,
             SUBTITLE_FONT_SIZE
         )
 
         # Carrega a fonte dos textos
         self._body_font = self._asset_manager.load_font(
-            None,
+            body_path,
             BODY_FONT_SIZE
         )
+
+    def _get_font_path(self, path: Path) -> Path | None:
+        """Returns an available custom font path."""
+
+        # Utiliza a fonte personalizada quando disponível
+        if path.is_file():
+            return path
+
+        # Utiliza a fonte padrão quando o arquivo não existe
+        return None
 
     @property
     def state(self) -> GameState:

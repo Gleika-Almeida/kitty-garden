@@ -1,14 +1,19 @@
 """Tests the integration between Game and AssetManager."""
 
 import unittest
-from unittest.mock import Mock, patch, call
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock, patch, call
 from game.game import Game
 from game.asset_manager import AssetManager
+
 from game.settings import (
     TITLE_FONT_SIZE,
     SUBTITLE_FONT_SIZE,
     BODY_FONT_SIZE,
+    TITLE_FONT_PATH,
+    BODY_FONT_PATH,
 )
 
 
@@ -38,30 +43,44 @@ class TestGameAssets(unittest.TestCase):
     @patch("game.game.pygame.display.set_caption")
     @patch("game.game.pygame.time.Clock")
     def test_initialize_loads_fonts_using_asset_manager(
-        self,
-        mock_clock,
-        mock_caption,
-        mock_display,
-        mock_init
+            self,
+            mock_clock,
+            mock_caption,
+            mock_display,
+            mock_init
     ) -> None:
 
-        # Intercepta o carregamento das fontes
+        # Simula a disponibilidade das fontes personalizadas
         with patch.object(
-            self.game.asset_manager,
-            "load_font"
-        ) as mock_load_font:
+                self.game,
+                "_get_font_path",
+                side_effect=lambda path: path
+        ):
+            # Intercepta o carregamento das fontes
+            with patch.object(
+                    self.game.asset_manager,
+                    "load_font"
+            ) as mock_load_font:
+                self.game._initialize()
 
-            self.game._initialize()
-
-            # Valida as chamadas ao gerenciador
-            self.assertEqual(
-                mock_load_font.call_args_list,
-                [
-                    call(None, TITLE_FONT_SIZE),
-                    call(None, SUBTITLE_FONT_SIZE),
-                    call(None, BODY_FONT_SIZE)
-                ]
-            )
+                # Valida os caminhos e tamanhos das fontes
+                self.assertEqual(
+                    mock_load_font.call_args_list,
+                    [
+                        call(
+                            TITLE_FONT_PATH,
+                            TITLE_FONT_SIZE
+                        ),
+                        call(
+                            BODY_FONT_PATH,
+                            SUBTITLE_FONT_SIZE
+                        ),
+                        call(
+                            BODY_FONT_PATH,
+                            BODY_FONT_SIZE
+                        )
+                    ]
+                )
 
     @patch("game.game.pygame.init")
     @patch("game.game.pygame.display.set_mode")
@@ -154,6 +173,49 @@ class TestGameAssets(unittest.TestCase):
             ]
         )
 
+        self.assertEqual(
+            operations,
+            [
+                "clear_cache",
+                "pygame_quit"
+            ]
+        )
+
+        # NOVO TESTE 01
+
+    def test_existing_custom_font_path(self) -> None:
+        # Cria um arquivo temporário
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "font.ttf"
+            path.touch()
+
+            result = self.game._get_font_path(path)
+
+            self.assertEqual(result, path)
+
+        # NOVO TESTE 02
+
+    def test_missing_custom_font_uses_default(self) -> None:
+        # Simula uma fonte inexistente
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "missing.ttf"
+
+            result = self.game._get_font_path(path)
+
+            self.assertIsNone(result)
+
+    if __name__ == "__main__":
+        unittest.main()
+
+    def _get_font_path(self, path: Path) -> Path | None:
+        """Returns an available custom font path."""
+
+        # Utiliza a fonte personalizada quando disponível
+        if path.is_file():
+            return path
+
+        # Utiliza a fonte padrão quando o arquivo não existe
+        return None
 
 if __name__ == "__main__":
     unittest.main()

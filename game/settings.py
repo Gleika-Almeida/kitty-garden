@@ -71,6 +71,14 @@ LOCAL_TILESETS_DIR: Final[Path] = LOCAL_IMAGES_DIR / "tilesets"
 # Recursos de tipografia
 FONTS_DIR: Final[Path] = PUBLIC_ASSETS_DIR / "fonts"
 
+# ==================================================
+# Custom typography
+# ==================================================
+
+# Fontes utilizadas na interface
+TITLE_FONT_PATH: Final[Path] = FONTS_DIR / "fredoka.ttf"
+BODY_FONT_PATH: Final[Path] = FONTS_DIR / "nunito.ttf"
+
 # Recursos de áudio
 AUDIO_DIR: Final[Path] = PUBLIC_ASSETS_DIR / "audio"
 MUSIC_DIR: Final[Path] = AUDIO_DIR / "music"
