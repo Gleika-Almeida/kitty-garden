@@ -83,3 +83,42 @@ Validation date: 2026-11-29
 Passing unit tests does not guarantee complete code coverage or the absence of defects.
 
 Visual validation, gameplay integration testing, performance testing, and code coverage analysis will be introduced in future development stages.
+
+## Asset Path Configuration Tests
+
+The asset path configuration is validated
+through 11 automated unit tests.
+
+### Validation Scope
+
+- Absolute project paths.
+- Project root identification.
+- Public and local asset separation.
+- Character directory configuration.
+- Font directory configuration.
+- Audio directory configuration.
+- License directory configuration.
+- Consistent use of pathlib.Path.
+
+### Testing Strategy
+
+Tests validate path configuration without
+requiring optional external assets.
+
+Local assets are not required to execute
+the automated test suite.
+
+This approach improves portability,
+test isolation, and reproducibility.
+
+### Execution
+
+```bash
+python -m unittest tests.test_asset_paths -v
+```
+
+### Expected Result
+
+- Asset path tests: 11
+- Total project tests: 68
+
