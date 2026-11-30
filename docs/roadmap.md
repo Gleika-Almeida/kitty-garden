@@ -1,6 +1,6 @@
 # Development Roadmap
 
-## Phase 01 — Planning and Design
+## Planning and Design
 
 - [x] Define the game concept.
 - [x] Define the visual direction.
@@ -9,7 +9,7 @@
 - [x] Create the initial documentation.
 - [x] Publish the initial repository.
 
-## Phase 02 — Requirements Engineering
+## Requirements Engineering
 
 - [x] Identify stakeholders and requirement sources.
 - [x] Define functional requirements.
@@ -18,8 +18,7 @@
 - [x] Define acceptance criteria.
 - [ ] Review and validate requirements.
 
-## Phase 03 — Software Modeling
-
+##  Software Modeling
 
 - [x] Create use case diagram.
 - [x] Create UML class diagram.
@@ -29,7 +28,7 @@
 - [x] Document software architecture.
 - [x] Review UML models.
 
-## Phase 04 — Project Setup
+## Project Setup
 
 - [x] Verify Python installation.
 - [x] Configure PyCharm interpreter.
@@ -38,7 +37,7 @@
 - [x] Configure project dependencies.
 - [x] Validate the development environment.
 
-## Phase 05 — Game Core
+## Game Core
 
 - [x] Create the Python package.
 - [x] Implement centralized settings.
@@ -49,18 +48,18 @@
 - [x] Validate the game core.
 - [x] Update project documentation.
 
-## Phase 06 - Assets and Visual Identity
+##  Assets and Visual Identity
 
-- [x] 07.1 - Art direction and visual identity
-- [ ] 07.2 - Asset selection and licensing
-- [ ] 07.3 - Asset directory organization
-- [ ] 07.4 - Asset manager implementation
-- [ ] 07.5 - Sprite loading and scaling
-- [ ] 07.6 - Environment and parallax scrolling
-- [ ] 07.7 - Automated testing
-- [ ] 07.8 - Documentation and versioning
+- [x]  Art direction and visual identity
+- [ ]  Asset selection and licensing
+- [ ]  Asset directory organization
+- [ ]  Asset manager implementation
+- [ ]  Sprite loading and scaling
+- [ ]  Environment and parallax scrolling
+- [ ]  Automated testing
+- [ ]  Documentation and versioning
 
-## Phase 07 — Main Window and Game Loop
+##  Main Window and Game Loop
 
 - [ ] Initialize Pygame.
 - [ ] Create the main window.
@@ -74,7 +73,19 @@
 - [ ] Update automated tests.
 - [ ] Validate the graphical application.
 
-## Phase 08 — Entities and Gameplay
+###  - Graphical Integration and Sprites
+
+- [x]  Game and AssetManager integration
+- [ ]  Custom typography
+- [ ]  Proportional image scaling
+- [ ]  Sprite sheet extraction
+- [ ]  Animation controller
+- [ ]  Fallback resources
+- [ ]  Initial character rendering
+- [ ]  Graphical validation and documentation
+
+
+## Entities and Gameplay
 
 - [ ] Implement the abstract Entity class.
 - [ ] Implement the EntityFactory.
@@ -84,7 +95,7 @@
 - [ ] Implement collision detection.
 - [ ] Implement game rules.
 
-## Phase 09 — Additional Features
+##  Additional Features
 
 - [ ] Implement endless progression.
 - [ ] Add sound and music.
@@ -92,7 +103,7 @@
 - [ ] Implement the high scores screen.
 - [ ] Implement local multiplayer.
 
-## Phase 10 — Quality and Distribution
+##  Quality and Distribution
 
 - [ ] Implement automated tests.
 - [ ] Configure code quality tools.

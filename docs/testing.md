@@ -111,6 +111,34 @@ the automated test suite.
 This approach improves portability,
 test isolation, and reproducibility.
 
+## Game Asset Integration Tests
+
+Six automated tests validate the interaction
+between Game and AssetManager.
+
+### Validation Scope
+
+- AssetManager initialization.
+- Instance reuse.
+- Font loading delegation.
+- Font reference assignment.
+- Cache cleanup.
+- Resource shutdown order.
+
+### Execution
+
+```bash
+python -m unittest tests.test_game_assets -v
+```
+
+### Manual Validation
+
+- Cached fonts after initialization: 3
+- Cached images after initialization: 0
+- Cached fonts after shutdown: 0
+- Cached images after shutdown: 0
+- Shutdown state: EXIT
+
 ### Execution
 
 ```bash
