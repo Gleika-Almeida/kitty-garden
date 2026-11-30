@@ -2,13 +2,11 @@
 
 ## 1. Overview
 
-Kitty Garden is a cozy 2D side-scrolling game
-set in a magical natural environment.
+Kitty Garden is a cozy 2D side-scrolling
+game set in a magical garden.
 
 ## 2. Artistic Pillars
 
-- Coziness
-- Enchantment
 - Expressiveness
 - Readability
 - Visual consistency
@@ -17,52 +15,44 @@ set in a magical natural environment.
 
 | Property | Specification |
 |---|---|
-| Art style | Cozy Pixel Art |
-| Perspective | 2D Side-scrolling |
-| Environment | Magical garden and forest |
-| Atmosphere | Calm and welcoming |
-| Lighting | Soft natural lighting |
-| Saturation | Low to moderate |
+| Art style |2D Cartoon Vector |
+| Perspective | Side-scrolling |
+| Environment | Magical garden |
 | Shapes | Organic and rounded |
-
-## 4. Color Palette
-
-| Color | HEX | Purpose |
-|---|---|---|
-| Sage Green | #9DBB9A | Vegetation |
-| Forest Green | #496B52 | Text and outlines |
-| Cream | #FFF1D6 | Interface surfaces |
-| Blossom Pink | #EAB1BD | Floral decorations |
-| Lavender | #C6B7DB | Magical elements |
-| Sky Blue | #B9DCEB | Backgrounds |
-| Honey Yellow | #F2D17C | Collectibles |
+| Outlines | Smooth and consistent |
+| Animation | Fluid and expressive |
 
 
-## 5. Proposed Technical Specifications
+## 4. Technical Specifications
 
-| Property | Value |
+| Property | Proposed Value |
 |---|---|
 | Window resolution | 960 x 540 |
-| Logical resolution | 320 x 180 |
-| Scaling factor | 3x |
+| Logical resolution | 960 x 540 |
 | Aspect ratio | 16:9 |
-| Base tile size | 16 x 16 |
-| Player sprite size | 32 x 32 |
-| Collectible sprite size | 16 x 16 |
-| Image format | PNG |
+| Player bounding area | 96 x 96 px |
+| Collectible size | 32 x 32 px |
+| Base tile size | 64 x 64 px |
+| Runtime image format | PNG |
+| Editable artwork | SVG or PNG |
 | Transparency | Alpha channel |
-| Scaling method | Nearest Neighbor |
+| Image scaling | Smooth scaling |
+| Target frame rate | 60 FPS |
 
+Asset dimensions must be validated
+before implementation.
 
-## 6. Character Design
+Original aspect ratios must be preserved.
 
-The main character is a small and expressive
-cat named Kitty.
+## 5. Character Design
 
-### Visual Characteristics
+Kitty is a small and expressive cat.
 
-- Friendly appearance
+### 6. Visual Characteristics
 
+- Rounded silhouette
+- Side-view orientation
+- Consistent proportions
 
 ### Required Animations
 
@@ -74,34 +64,34 @@ cat named Kitty.
 
 ## 7. Collectible Design
 
-Magic seeds represent the primary collectible
-items in the game.
+Magic seeds are the primary collectibles.
+
+They should include:
+
+- Recognizable silhouettes
+- Soft magical effects
 
 ## 8. Obstacle Design
 
-Potential obstacle types include:
+Potential obstacles include:
 
 - Mossy rocks
 - Fallen logs
+- Thorn bushes
 
-Obstacles must be visually distinguishable
-from decorative environmental elements.
-
-The initial MVP should prioritize one
-functional obstacle type.
+The MVP will prioritize one obstacle type.
 
 ## 9. Environment Design
 
-The game environment uses multiple graphical
-layers to create visual depth.
+The environment uses multiple layers
+to create visual depth.
 
 | Layer | Proposed Parallax Factor |
 |---|---:|
 | Sky | 0.00 |
-| Mountains | 0.15 |
+| Distant landscape | 0.15 |
 | Forest | 0.40 |
 | Ground | 1.00 |
-
 
 ## 10. User Interface
 
@@ -114,20 +104,35 @@ The HUD should display:
 
 ## 11. Typography
 
-- Pixelify Sans
+- Fredoka: headings and branding.
+- Nunito: menus and informational text.
 
-## 12. Accessibility Guidelines
+## 13. Asset Acceptance Criteria
 
-- Maintain adequate text contrast.
-- Avoid relying exclusively on color.
-- Provide recognizable visual feedback.
-- Avoid excessive flashing effects.
-- Distinguish interactive and decorative objects.
-- Preserve interface readability.
+- Compatible cartoon art style.
+- Consistent proportions and outlines.
+- Suitable image resolution.
+- Transparent backgrounds when required.
+- Compatible animation structure.
+- Verified usage and distribution license.
+- Documented attribution when required.
 
-## 13. Document Status
+## 14. Architectural Constraints
 
-- Version: 1.0
-- Created: 2026-11-29
-- Project milestone: v0.1.0
-- Status: Initial art direction proposal
+Asset loading must be centralized
+through the AssetManager.
+
+Gameplay logic must remain independent
+of graphical asset dimensions.
+
+Collision boundaries must be defined
+separately from visual sprite boundaries.
+
+## 15. Document Status
+
+- Version: 2.0
+- Updated: 2026-11-30
+- Status: Accepted art direction
+
+See ADR-001 for the rationale behind
+the visual style change.

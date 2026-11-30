@@ -7,17 +7,18 @@
 ![Pygame](https://img.shields.io/badge/Pygame-planned-green)
 ![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey)
 
+
 ## About the Project
 
-Kitty Garden is a cozy 2D side-scrolling game
-planned to be developed with Python and pygame.
+Kitty Garden is a 2D side-scrolling
+game cartoon  artwork,
+magical gardens, collectible seeds,
+and an expressive feline protagonist.
 
-The player controls a little cat on a magical
-adventure to collect seeds, overcome obstacles,
-and restore an enchanted garden.
-
-The project combines game development with
-software engineering principles.
+The project is developed with Python
+and Pygame, applying software engineering
+principles, object-oriented programming,
+design patterns, and automated testing.
 
 ## Project Goals
 
@@ -62,6 +63,7 @@ software engineering principles.
 - [Game Loop Architecture](docs/game-loop.md)
 - [Testing Strategy](docs/testing.md)
 - [Art Direction](docs/art-direction.md)
+- [ADR-001: Change Art Direction](docs/adr/001-change-art-direction.md)
 
 
 ## Development Status
