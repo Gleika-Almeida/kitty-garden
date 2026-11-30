@@ -1,5 +1,6 @@
 """Global configuration for Kitty Garden."""
 
+from pathlib import Path
 from typing import Final
 
 # Configurações da janela
@@ -34,3 +35,46 @@ SHOW_FPS: Final[bool] = True
 
 # Intervalo máximo de atualização em segundos
 MAX_DELTA_TIME: Final[float] = 0.1
+
+# ==================================================
+# Asset paths
+# ==================================================
+
+# Diretório raiz do projeto
+BASE_DIR: Final[Path] = Path(__file__).resolve().parent.parent
+
+# Diretório principal dos recursos
+ASSETS_DIR: Final[Path] = BASE_DIR / "assets"
+
+# Recursos públicos e locais
+PUBLIC_ASSETS_DIR: Final[Path] = ASSETS_DIR / "public"
+LOCAL_ASSETS_DIR: Final[Path] = ASSETS_DIR / "local"
+
+# Diretórios de imagens
+PUBLIC_IMAGES_DIR: Final[Path] = PUBLIC_ASSETS_DIR / "images"
+LOCAL_IMAGES_DIR: Final[Path] = LOCAL_ASSETS_DIR / "images"
+
+# Recursos gráficos públicos
+BACKGROUNDS_DIR: Final[Path] = PUBLIC_IMAGES_DIR / "backgrounds"
+CHARACTERS_DIR: Final[Path] = PUBLIC_IMAGES_DIR / "characters"
+COLLECTIBLES_DIR: Final[Path] = PUBLIC_IMAGES_DIR / "collectibles"
+OBSTACLES_DIR: Final[Path] = PUBLIC_IMAGES_DIR / "obstacles"
+TILESETS_DIR: Final[Path] = PUBLIC_IMAGES_DIR / "tilesets"
+UI_DIR: Final[Path] = PUBLIC_IMAGES_DIR / "ui"
+
+# Recursos gráficos locais
+LOCAL_CHARACTERS_DIR: Final[Path] = LOCAL_IMAGES_DIR / "characters"
+LOCAL_DECORATIONS_DIR: Final[Path] = LOCAL_IMAGES_DIR / "decorations"
+LOCAL_BACKGROUNDS_DIR: Final[Path] = LOCAL_IMAGES_DIR / "backgrounds"
+LOCAL_TILESETS_DIR: Final[Path] = LOCAL_IMAGES_DIR / "tilesets"
+
+# Recursos de tipografia
+FONTS_DIR: Final[Path] = PUBLIC_ASSETS_DIR / "fonts"
+
+# Recursos de áudio
+AUDIO_DIR: Final[Path] = PUBLIC_ASSETS_DIR / "audio"
+MUSIC_DIR: Final[Path] = AUDIO_DIR / "music"
+SFX_DIR: Final[Path] = AUDIO_DIR / "sfx"
+
+# Licenças dos recursos externos
+LICENSES_DIR: Final[Path] = PUBLIC_ASSETS_DIR / "licenses"
