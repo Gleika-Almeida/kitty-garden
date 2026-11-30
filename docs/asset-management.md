@@ -26,6 +26,22 @@ after Pygame initialization.
 - Encapsulation.
 - Explicit lifecycle management.
 
+### Custom Typography
+
+Kitty Garden uses Fredoka for headings
+and Nunito for informational text.
+
+Fonts are loaded and cached through
+the AssetManager.
+
+When custom fonts are unavailable,
+the application uses the default
+Pygame font.
+
+The implementation is validated through
+automated tests covering font loading
+and fallback behavior.
+
 ### Integration Validation
 
 Six automated tests validate resource manager

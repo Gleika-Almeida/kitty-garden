@@ -76,7 +76,7 @@
 ###  - Graphical Integration and Sprites
 
 - [x]  Game and AssetManager integration
-- [ ]  Custom typography
+- [x]  Custom typography
 - [ ]  Proportional image scaling
 - [ ]  Sprite sheet extraction
 - [ ]  Animation controller
