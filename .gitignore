@@ -47,3 +47,11 @@ dist/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Third-party assets with redistribution restrictions
+/assets/local/
+
+# Compressed asset packages
+/assets/**/*.zip
+/assets/**/*.rar
+/assets/**/*.7z
