@@ -3,6 +3,7 @@
 import pygame
 
 from game.game_state import GameState
+from game.asset_manager import AssetManager
 from game.settings import (
     GAME_TITLE,
     WINDOW_SIZE,
@@ -25,15 +26,18 @@ class Game:
     """Main controller of the Kitty Garden application."""
 
     def __init__(self) -> None:
-        # Estado interno da aplicação
+        """Initializes the game attributes."""
+
+        # Controle do ciclo de vida
         self._running: bool = False
         self._state: GameState = GameState.MENU
 
         # Recursos gráficos
         self._window: pygame.Surface | None = None
-
-        # Controle de tempo
         self._clock: pygame.time.Clock | None = None
+
+        # Gerenciador centralizado de recursos
+        self._asset_manager: AssetManager = AssetManager()
 
         # Recursos de tipografia
         self._title_font: pygame.font.Font | None = None
@@ -46,27 +50,29 @@ class Game:
         # Inicializa os módulos do pygame
         pygame.init()
 
-        # Cria a superfície de exibição
+        # Cria a janela principal
         self._window = pygame.display.set_mode(WINDOW_SIZE)
 
         # Define o título da janela
         pygame.display.set_caption(GAME_TITLE)
 
-        # Inicializa o controle de tempo
+        # Inicializa o controlador de FPS
         self._clock = pygame.time.Clock()
 
-        # Inicializa as fontes
-        self._title_font = pygame.font.Font(
+        # Carrega a fonte dos títulos
+        self._title_font = self._asset_manager.load_font(
             None,
             TITLE_FONT_SIZE
         )
 
-        self._subtitle_font = pygame.font.Font(
+        # Carrega a fonte dos subtítulos
+        self._subtitle_font = self._asset_manager.load_font(
             None,
             SUBTITLE_FONT_SIZE
         )
 
-        self._body_font = pygame.font.Font(
+        # Carrega a fonte dos textos
+        self._body_font = self._asset_manager.load_font(
             None,
             BODY_FONT_SIZE
         )
@@ -80,6 +86,12 @@ class Game:
     def running(self) -> bool:
         """Indicates whether the game is running."""
         return self._running
+
+    @property
+    def asset_manager(self) -> AssetManager:
+        """Returns the game resource manager."""
+
+        return self._asset_manager
 
     def run(self) -> None:
         """Starts and manages the main game loop."""
@@ -335,21 +347,22 @@ class Game:
         self.change_state(GameState.EXIT)
 
     def quit(self) -> None:
-        """Releases resourcess and terminates the application."""
+        """Releases resources and closes the application."""
 
-        # Garante a interrupção do Game Loop
+        # Solicita o encerramento do jogo
         self.request_exit()
 
-        # Libera os recursos do pygame
-        pygame.quit()
-
-        # Remove as referências dos recursos gráficos
+        # Libera as referências gráficas
         self._window = None
         self._clock = None
-
-        # Remove as referências das fontes
         self._title_font = None
         self._subtitle_font = None
         self._body_font = None
+
+        # Limpa o cache de recursos
+        self._asset_manager.clear_cache()
+
+        # Encerra os módulos do pygame
+        pygame.quit()
 
         print("Game closed successfully.")
