@@ -55,3 +55,9 @@ Thumbs.db
 /assets/**/*.zip
 /assets/**/*.rar
 /assets/**/*.7z
+
+# Local database files
+/data/*.db
+/data/*.db-journal
+/data/*.db-wal
+/data/*.db-shm
