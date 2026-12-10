@@ -67,6 +67,7 @@ LOCAL_CHARACTERS_DIR: Final[Path] = LOCAL_IMAGES_DIR / "characters"
 LOCAL_DECORATIONS_DIR: Final[Path] = LOCAL_IMAGES_DIR / "decorations"
 LOCAL_BACKGROUNDS_DIR: Final[Path] = LOCAL_IMAGES_DIR / "backgrounds"
 LOCAL_TILESETS_DIR: Final[Path] = LOCAL_IMAGES_DIR / "tilesets"
+OBSTACLE_IMAGE_PATH: Final[Path] = OBSTACLES_DIR / "bush.png"
 
 # Recursos de tipografia
 FONTS_DIR: Final[Path] = PUBLIC_ASSETS_DIR / "fonts"
