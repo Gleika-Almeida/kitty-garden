@@ -5,10 +5,15 @@ import sqlite3
 
 import pygame
 
+from game.ui.screens.result_screen import ResultScreen
+from game.ui.screens.pause_screen import PauseScreen
 from game.asset_manager import AssetManager
 from game.game_state import GameState
 from game.level import Level
 from game.database.score_repository import ScoreRepository
+from game.ui.screens.main_menu_screen import MainMenuScreen
+from game.ui.screens.ranking_screen import RankingScreen
+
 
 from game.settings import (
     GAME_TITLE,
@@ -33,12 +38,11 @@ from game.settings import (
 
 
 class Game:
-    """Coordinates the game lifecycle and state management."""
+    """Coordinates the game lifecycle and states."""
 
     def __init__(self) -> None:
-        """Initializes the game attributes."""
 
-        # Controle do ciclo de vida
+        # Ciclo de vida
         self._running: bool = False
         self._state: GameState = GameState.MENU
 
@@ -46,23 +50,29 @@ class Game:
         self._window: pygame.Surface | None = None
         self._clock: pygame.time.Clock | None = None
 
-        # Gerenciador de recursos
-        self._asset_manager: AssetManager = AssetManager()
+        # Gerenciamento de assets
+        self._asset_manager = AssetManager()
 
         # Partida atual
         self._level: Level | None = None
 
-        # Repositório de pontuações
+        # Interface do menu
+        self._main_menu: MainMenuScreen | None = None
+        self._ranking_screen: RankingScreen | None = None
+
+        # Interface gráfica
+        self._main_menu: MainMenuScreen | None = None
+        self._ranking_screen: RankingScreen | None = None
+        self._result_screen: ResultScreen | None = None
+        self._pause_screen: PauseScreen | None = None
+
+        # Persistência
         self._score_repository: ScoreRepository | None = None
-
-        # Pontuações consultadas
         self._top_scores: list[tuple] = []
+        self._round_saved = False
+        self._database_error = False
 
-        # Controle de persistência
-        self._round_saved: bool = False
-        self._database_error: bool = False
-
-        # Recursos de tipografia
+        # Tipografia
         self._title_font: pygame.font.Font | None = None
         self._subtitle_font: pygame.font.Font | None = None
         self._body_font: pygame.font.Font | None = None
@@ -73,20 +83,14 @@ class Game:
 
     @property
     def state(self) -> GameState:
-        """Returns the current game state."""
-
         return self._state
 
     @property
     def running(self) -> bool:
-        """Returns whether the game is running."""
-
         return self._running
 
     @property
     def asset_manager(self) -> AssetManager:
-        """Returns the resource manager."""
-
         return self._asset_manager
 
     # ==================================================
@@ -94,7 +98,6 @@ class Game:
     # ==================================================
 
     def _get_font_path(self, path: Path) -> Path | None:
-        """Returns an available custom font path."""
 
         if path.is_file():
             return path
@@ -102,24 +105,25 @@ class Game:
         return None
 
     def _initialize(self) -> None:
-        """Initializes Pygame and graphical resources."""
 
-        # Inicializa o Pygame
         pygame.init()
 
-        # Cria a janela principal
-        self._window = pygame.display.set_mode(WINDOW_SIZE)
+        self._window = pygame.display.set_mode(
+            WINDOW_SIZE
+        )
 
         pygame.display.set_caption(GAME_TITLE)
 
-        # Inicializa o relógio
         self._clock = pygame.time.Clock()
 
-        # Resolve os caminhos das fontes
-        title_path = self._get_font_path(TITLE_FONT_PATH)
-        body_path = self._get_font_path(BODY_FONT_PATH)
+        title_path = self._get_font_path(
+            TITLE_FONT_PATH
+        )
 
-        # Carrega as fontes
+        body_path = self._get_font_path(
+            BODY_FONT_PATH
+        )
+
         self._title_font = self._asset_manager.load_font(
             title_path,
             TITLE_FONT_SIZE
@@ -135,12 +139,150 @@ class Game:
             BODY_FONT_SIZE
         )
 
+    def _initialize_main_menu(self) -> None:
+        """Creates the main menu when needed."""
+
+        if self._main_menu is not None:
+            return
+
+        if (
+            self._title_font is None
+            or self._subtitle_font is None
+            or self._body_font is None
+        ):
+            return
+
+        self._main_menu = MainMenuScreen(
+            asset_manager=self._asset_manager,
+            title_font=self._title_font,
+            subtitle_font=self._subtitle_font,
+            body_font=self._body_font,
+            on_start=self._start_game,
+            on_ranking=self._open_ranking,
+            on_exit=self.request_exit
+        )
+
+
+    def _initialize_result_screen(self) -> None:
+        """Creates the completed round interface."""
+
+        if self._result_screen is not None:
+            return
+
+        if (
+            self._level is None
+            or self._title_font is None
+            or self._body_font is None
+        ):
+            return
+
+        self._result_screen = ResultScreen(
+            asset_manager=self._asset_manager,
+            title_font=self._title_font,
+            body_font=self._body_font,
+            on_restart=self._start_game,
+            on_menu=self._return_to_menu,
+            victory=self._state == GameState.VICTORY,
+            score=self._level.score,
+            seeds=self._level.seeds,
+            lives=self._level.lives,
+            saved=self._round_saved
+        )
+
+    def _initialize_pause_screen(self) -> None:
+        """Creates the pause interface."""
+
+        if self._pause_screen is not None:
+            return
+
+        if (
+            self._title_font is None
+            or self._body_font is None
+        ):
+            return
+
+        self._pause_screen = PauseScreen(
+            asset_manager=self._asset_manager,
+            title_font=self._title_font,
+            body_font=self._body_font,
+            on_resume=self._resume_game,
+            on_menu=self._return_to_menu
+        )
+
+    def _resume_game(self) -> None:
+        """Resumes the current round."""
+
+        self.change_state(GameState.PLAYING)
+
+    # ==================================================
+    # Menu actions
+    # ==================================================
+
+    def _start_game(self) -> None:
+        """Starts a new round."""
+
+        # Reinicia os dados da partida
+        self._level = None
+        self._round_saved = False
+        self._database_error = False
+
+        # Libera as interfaces da partida anterior
+        self._result_screen = None
+        self._pause_screen = None
+
+        self.change_state(GameState.PLAYING)
+
+    def _open_ranking(self) -> None:
+        """Loads and opens the ranking screen."""
+
+        # Consulta os dados do SQLite
+        self._load_scores()
+
+        # Inicializa a interface quando necessário
+        self._initialize_ranking_screen()
+
+        # Atualiza as pontuações exibidas
+        if self._ranking_screen is not None:
+            self._ranking_screen.set_scores(
+                self._top_scores,
+                self._database_error
+            )
+
+        self.change_state(GameState.SCORES)
+
+    def _initialize_ranking_screen(self) -> None:
+        """Initializes the ranking interface."""
+
+        if self._ranking_screen is not None:
+            return
+
+        if (
+            self._title_font is None
+            or self._body_font is None
+        ):
+            return
+
+        self._ranking_screen = RankingScreen(
+            asset_manager=self._asset_manager,
+            title_font=self._title_font,
+            body_font=self._body_font,
+            on_back=self._return_to_menu
+        )
+
+    def _return_to_menu(self) -> None:
+        """Returns to the main menu."""
+
+        self._level = None
+        self._result_screen = None
+        self._pause_screen = None
+
+        self.change_state(GameState.MENU)
+
     # ==================================================
     # Game loop
     # ==================================================
 
     def run(self) -> None:
-        """Starts and executes the main game loop."""
 
         self._initialize()
 
@@ -156,21 +298,15 @@ class Game:
 
         while self._running:
 
-            # Calcula o delta time
             dt = self._clock.tick(FPS) / 1000.0
-
             dt = min(dt, MAX_DELTA_TIME)
 
-            # Processa os eventos
             self.handle_events()
 
             if not self._running:
                 break
 
-            # Atualiza a lógica
             self.update(dt)
-
-            # Renderiza o jogo
             self.draw()
 
     # ==================================================
@@ -178,24 +314,62 @@ class Game:
     # ==================================================
 
     def handle_events(self) -> None:
-        """Processes Pygame events."""
+        """Processes game and interface events."""
 
         for event in pygame.event.get():
 
+            previous_state = self._state
+
+            # Encerramento da aplicação
             if event.type == pygame.QUIT:
                 self.request_exit()
                 break
 
+            # Menu principal
+            if (
+                    self._state == GameState.MENU
+                    and self._main_menu is not None
+            ):
+                self._main_menu.handle_event(event)
+
+            # Ranking
+            elif (
+                    self._state == GameState.SCORES
+                    and self._ranking_screen is not None
+            ):
+                self._ranking_screen.handle_event(event)
+
+            # Pausa
+            elif (
+                    self._state == GameState.PAUSED
+                    and self._pause_screen is not None
+            ):
+                self._pause_screen.handle_event(event)
+
+            # Vitória e derrota
+            elif (
+                    self._state in (
+                    GameState.VICTORY,
+                    GameState.DEFEAT
+            )
+                    and self._result_screen is not None
+            ):
+                self._result_screen.handle_event(event)
+
+            # Controles da partida
             elif event.type == pygame.KEYDOWN:
+
                 self._handle_keyboard_event(event)
+
+            # Evita processar eventos da tela anterior
+            if self._state != previous_state:
+                break
 
     def _handle_keyboard_event(
         self,
         event: pygame.event.Event
     ) -> None:
-        """Processes keyboard commands."""
 
-        # Inicia ou reinicia uma partida
         if event.key == pygame.K_RETURN:
 
             if self._state in (
@@ -203,32 +377,29 @@ class Game:
                 GameState.VICTORY,
                 GameState.DEFEAT
             ):
-                self._level = None
-                self._round_saved = False
-                self._database_error = False
 
-                self.change_state(GameState.PLAYING)
+                self._start_game()
 
-        # Pausa ou continua uma partida
         elif event.key == pygame.K_ESCAPE:
 
             if self._state == GameState.PLAYING:
+
                 self.change_state(GameState.PAUSED)
 
             elif self._state == GameState.PAUSED:
+
                 self.change_state(GameState.PLAYING)
 
             elif self._state == GameState.SCORES:
+
                 self.change_state(GameState.MENU)
 
-        # Abre o ranking
         elif event.key == pygame.K_r:
 
             if self._state == GameState.MENU:
-                self._load_scores()
-                self.change_state(GameState.SCORES)
 
-        # Retorna ao menu
+                self._open_ranking()
+
         elif event.key == pygame.K_m:
 
             if self._state in (
@@ -238,6 +409,7 @@ class Game:
                 GameState.DEFEAT,
                 GameState.SCORES
             ):
+
                 self._level = None
                 self.change_state(GameState.MENU)
 
@@ -246,25 +418,24 @@ class Game:
     # ==================================================
 
     def _get_score_repository(self) -> ScoreRepository:
-        """Returns the score repository."""
 
-        # Inicializa o repositório sob demanda
         if self._score_repository is None:
+
             self._score_repository = ScoreRepository()
 
         return self._score_repository
 
     def _save_round_result(self) -> None:
-        """Saves the completed round."""
 
-        # Impede registros duplicados
         if self._level is None or self._round_saved:
             return
 
-        if not (self._level.victory or self._level.defeat):
+        if not (
+            self._level.victory
+            or self._level.defeat
+        ):
             return
 
-        # Identifica o resultado da partida
         result = (
             "DEFEAT"
             if self._level.defeat
@@ -289,13 +460,11 @@ class Game:
 
         except (sqlite3.Error, OSError) as error:
 
-            # Evita encerrar o jogo por falha no banco
             self._database_error = True
 
             print(f"Database error: {error}")
 
     def _load_scores(self) -> None:
-        """Loads the highest scores from SQLite."""
 
         try:
 
@@ -319,11 +488,14 @@ class Game:
     # ==================================================
 
     def update(self, dt: float) -> None:
-        """Updates the current game state."""
 
-        if self._state == GameState.PLAYING:
+        if self._state == GameState.MENU:
 
-            # Cria a partida quando necessário
+            if self._main_menu is not None:
+                self._main_menu.update(dt)
+
+        elif self._state == GameState.PLAYING:
+
             if self._level is None:
 
                 self._level = Level(
@@ -332,26 +504,17 @@ class Game:
 
                 self._round_saved = False
 
-            # Atualiza a partida
             self._level.update(dt)
 
-            # Verifica a derrota
             if self._level.defeat:
 
                 self._save_round_result()
+                self.change_state(GameState.DEFEAT)
 
-                self.change_state(
-                    GameState.DEFEAT
-                )
-
-            # Verifica a vitória
             elif self._level.victory:
 
                 self._save_round_result()
-
-                self.change_state(
-                    GameState.VICTORY
-                )
+                self.change_state(GameState.VICTORY)
 
     # ==================================================
     # Rendering helpers
@@ -364,7 +527,6 @@ class Game:
         color: tuple[int, int, int],
         position: tuple[int, int]
     ) -> None:
-        """Draws centered text on the game window."""
 
         if self._window is None:
             return
@@ -385,7 +547,6 @@ class Game:
         )
 
     def _draw_fps(self) -> None:
-        """Displays the current frame rate."""
 
         if (
             self._window is None
@@ -412,91 +573,25 @@ class Game:
     # ==================================================
 
     def _draw_scores(self) -> None:
-        """Displays the highest game scores."""
+        """Renders the customized ranking screen."""
 
-        if (
-            self._window is None
-            or self._title_font is None
-            or self._body_font is None
-        ):
+        if self._window is None:
             return
 
-        self._window.fill(SAGE_GREEN)
+        if self._ranking_screen is None:
 
-        center_x = WINDOW_WIDTH // 2
+            self._initialize_ranking_screen()
 
-        # Título do ranking
-        self._draw_text(
-            "Top Scores",
-            self._title_font,
-            FOREST_GREEN,
-            (center_x, 70)
-        )
+            if self._ranking_screen is not None:
+                self._ranking_screen.set_scores(
+                    self._top_scores,
+                    self._database_error
+                )
 
-        # Tratamento de falhas no banco
-        if self._database_error:
-
-            self._draw_text(
-                "Unable to load scores.",
-                self._body_font,
-                FOREST_GREEN,
-                (center_x, 260)
+        if self._ranking_screen is not None:
+            self._ranking_screen.draw(
+                self._window
             )
-
-        # Ranking vazio
-        elif not self._top_scores:
-
-            self._draw_text(
-                "No scores yet!",
-                self._body_font,
-                FOREST_GREEN,
-                (center_x, 260)
-            )
-
-        # Exibe as cinco melhores partidas
-        else:
-
-            for index, row in enumerate(self._top_scores):
-
-                score, seeds, lives, result, date = row
-
-                y = 135 + index * 62
-
-                # Destaca a melhor pontuação
-                color = (
-                    HONEY_YELLOW
-                    if index == 0
-                    else CREAM
-                )
-
-                pygame.draw.rect(
-                    self._window,
-                    color,
-                    (100, y, WINDOW_WIDTH - 200, 48),
-                    border_radius=12
-                )
-
-                label = (
-                    f"#{index + 1}     "
-                    f"Score: {score}     "
-                    f"Seeds: {seeds}/10     "
-                    f"Lives: {lives}     "
-                    f"{result}"
-                )
-
-                self._draw_text(
-                    label,
-                    self._body_font,
-                    FOREST_GREEN,
-                    (center_x, y + 24)
-                )
-
-        self._draw_text(
-            "Press M or ESC to return",
-            self._body_font,
-            FOREST_GREEN,
-            (center_x, 490)
-        )
 
     # ==================================================
     # Rendering
@@ -506,15 +601,12 @@ class Game:
         """Renders the current game state."""
 
         if (
-            self._window is None
-            or self._title_font is None
-            or self._subtitle_font is None
-            or self._body_font is None
+                self._window is None
+                or self._title_font is None
+                or self._subtitle_font is None
+                or self._body_font is None
         ):
             return
-
-        center_x = WINDOW_WIDTH // 2
-        center_y = WINDOW_HEIGHT // 2
 
         # ==============================================
         # Main menu
@@ -522,49 +614,12 @@ class Game:
 
         if self._state == GameState.MENU:
 
-            self._window.fill(SAGE_GREEN)
+            self._initialize_main_menu()
 
-            self._draw_text(
-                GAME_TITLE,
-                self._title_font,
-                FOREST_GREEN,
-                (center_x, center_y - 120)
-            )
-
-            self._draw_text(
-                "A Little Cozy Adventure",
-                self._subtitle_font,
-                FOREST_GREEN,
-                (center_x, center_y - 60)
-            )
-
-            self._draw_text(
-                "Collect 10 magic seeds!",
-                self._body_font,
-                FOREST_GREEN,
-                (center_x, center_y)
-            )
-
-            self._draw_text(
-                "Press ENTER to Start",
-                self._body_font,
-                FOREST_GREEN,
-                (center_x, center_y + 60)
-            )
-
-            self._draw_text(
-                "Press R to View Ranking",
-                self._body_font,
-                FOREST_GREEN,
-                (center_x, center_y + 105)
-            )
-
-            self._draw_text(
-                "A/D: Move | SPACE: Jump",
-                self._body_font,
-                FOREST_GREEN,
-                (center_x, center_y + 165)
-            )
+            if self._main_menu is not None:
+                self._main_menu.draw(
+                    self._window
+                )
 
         # ==============================================
         # Playing
@@ -573,107 +628,61 @@ class Game:
         elif self._state == GameState.PLAYING:
 
             if self._level is not None:
-                self._level.draw(self._window)
+
+                self._level.draw(
+                    self._window
+                )
 
             else:
+
                 self._window.fill(SKY_BLUE)
 
         # ==============================================
-        # Paused
+        # Pause
         # ==============================================
 
         elif self._state == GameState.PAUSED:
 
-            self._window.fill(LAVENDER)
+            # Renderiza a partida congelada
+            if self._level is not None:
 
-            self._draw_text(
-                "Game Paused",
-                self._title_font,
-                FOREST_GREEN,
-                (center_x, center_y - 40)
-            )
+                self._level.draw(
+                    self._window
+                )
 
-            self._draw_text(
-                "ESC: Resume | M: Main Menu",
-                self._body_font,
-                FOREST_GREEN,
-                (center_x, center_y + 40)
-            )
+            else:
+
+                self._window.fill(SKY_BLUE)
+
+            # Inicializa a interface de pausa
+            self._initialize_pause_screen()
+
+            # Sobrepõe a interface ao cenário
+            if self._pause_screen is not None:
+                self._pause_screen.draw(
+                    self._window
+                )
 
         # ==============================================
         # Victory and defeat
         # ==============================================
 
         elif self._state in (
-            GameState.VICTORY,
-            GameState.DEFEAT
+                GameState.VICTORY,
+                GameState.DEFEAT
         ):
 
-            victory = self._state == GameState.VICTORY
+            self._initialize_result_screen()
 
-            self._window.fill(
-                SAGE_GREEN if victory else LAVENDER
-            )
+            if self._result_screen is not None:
 
-            title = (
-                "Garden Completed!"
-                if victory
-                else "Try Again!"
-            )
+                self._result_screen.draw(
+                    self._window
+                )
 
-            message = (
-                "You collected all magic seeds!"
-                if victory
-                else "Every garden needs a little patience."
-            )
+            else:
 
-            self._draw_text(
-                title,
-                self._title_font,
-                FOREST_GREEN,
-                (center_x, center_y - 100)
-            )
-
-            self._draw_text(
-                message,
-                self._body_font,
-                FOREST_GREEN,
-                (center_x, center_y - 40)
-            )
-
-            score = (
-                self._level.score
-                if self._level is not None
-                else 0
-            )
-
-            self._draw_text(
-                f"Score: {score}",
-                self._subtitle_font,
-                FOREST_GREEN,
-                (center_x, center_y + 10)
-            )
-
-            # Confirma o salvamento da partida
-            save_message = (
-                "Score saved!"
-                if self._round_saved
-                else "Score could not be saved."
-            )
-
-            self._draw_text(
-                save_message,
-                self._body_font,
-                FOREST_GREEN,
-                (center_x, center_y + 65)
-            )
-
-            self._draw_text(
-                "ENTER: Play Again | M: Menu",
-                self._body_font,
-                FOREST_GREEN,
-                (center_x, center_y + 120)
-            )
+                self._window.fill(SAGE_GREEN)
 
         # ==============================================
         # Ranking
@@ -682,10 +691,6 @@ class Game:
         elif self._state == GameState.SCORES:
 
             self._draw_scores()
-
-        # Exibe o FPS fora da partida
-        if SHOW_FPS and self._state != GameState.PLAYING:
-            self._draw_fps()
 
         pygame.display.flip()
 
@@ -703,6 +708,27 @@ class Game:
 
         self._state = state
 
+        # Restaura o foco do menu
+        if (
+                state == GameState.MENU
+                and self._main_menu is not None
+        ):
+            self._main_menu.reset_focus()
+
+        # Restaura o foco da pausa
+        if (
+                state == GameState.PAUSED
+                and self._pause_screen is not None
+        ):
+            self._pause_screen.reset_focus()
+
+        # Garante resultados atualizados
+        if state in (
+                GameState.VICTORY,
+                GameState.DEFEAT
+        ):
+            self._result_screen = None
+
         print(
             f"State changed: "
             f"{previous_state.name} -> "
@@ -710,39 +736,39 @@ class Game:
         )
 
     # ==================================================
-    # Application shutdown
+    # Shutdown
     # ==================================================
 
     def request_exit(self) -> None:
-        """Requests application termination."""
 
         self._running = False
-
-        self.change_state(
-            GameState.EXIT
-        )
+        self.change_state(GameState.EXIT)
 
     def quit(self) -> None:
-        """Releases resources and closes the application."""
 
         self.request_exit()
 
-        # Libera os dados da partida
+        # Libera a partida e as interfaces
         self._level = None
+        self._main_menu = None
+        self._ranking_screen = None
+        self._result_screen = None
+        self._pause_screen = None
+
+        # Libera as referências do banco
         self._score_repository = None
         self._top_scores.clear()
 
         # Libera os recursos gráficos
         self._window = None
         self._clock = None
+
         self._title_font = None
         self._subtitle_font = None
         self._body_font = None
 
-        # Limpa o cache
         self._asset_manager.clear_cache()
 
-        # Encerra o Pygame
         pygame.quit()
 
         print("Game closed successfully.")
