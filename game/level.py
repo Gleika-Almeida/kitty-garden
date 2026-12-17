@@ -13,15 +13,19 @@ class Level:
 
     def __init__(self, asset_manager):
 
+        # Inicializa o cenário
         self._background = Background(asset_manager)
 
+        # Cria o personagem
         self._player = EntityFactory.create(
             "player",
             asset_manager=asset_manager
         )
 
+        # Inicializa a interface da partida
         self._hud = HUD(asset_manager)
 
+        # Configurações iniciais da rodada
         self.lives = 3
         self.score = 0
         self.seeds = 0
@@ -33,7 +37,7 @@ class Level:
         # Proteção temporária após receber dano
         self._damage_cooldown = 0.0
 
-        # Cria dez sementes
+        # Posições das dez borboletas
         positions = [
             (190, GROUND_Y - 40),
             (260, GROUND_Y - 105),
@@ -47,6 +51,7 @@ class Level:
             (850, GROUND_Y - 105)
         ]
 
+        # Cria as borboletas utilizando Simple Factory
         self._collectibles = [
             EntityFactory.create(
                 "collectible", x=x, y=y
@@ -54,30 +59,39 @@ class Level:
             for x, y in positions
         ]
 
+        # Cria dois arbustos
         self._obstacles = [
-            EntityFactory.create("obstacle", x=x)
-            for x in (290, 510, 720)
+            EntityFactory.create(
+                "obstacle", x=x
+            )
+            for x in (300, 650)
         ]
 
     @property
     def player(self):
+        """Returns the player instance."""
+
         return self._player
 
     def update(self, dt):
+        """Updates the gameplay round."""
 
         if self.victory or self.defeat:
             return
 
+        # Atualiza o cronômetro
         self.time_remaining = max(
             0.0,
             self.time_remaining - dt
         )
 
+        # Atualiza a invulnerabilidade temporária
         self._damage_cooldown = max(
             0,
             self._damage_cooldown - dt
         )
 
+        # Captura os comandos do teclado
         keys = pygame.key.get_pressed()
 
         self._player.set_movement(
@@ -88,24 +102,28 @@ class Level:
             or keys[pygame.K_w]
         )
 
+        # Atualiza o personagem
         self._player.update(dt)
 
-        # Colisão com sementes
-        for seed in self._collectibles:
+        # Atualiza as borboletas e verifica a captura
+        for butterfly in self._collectibles:
 
-            seed.update(dt)
+            butterfly.update(dt)
 
             if (
-                not seed.collected
+                not butterfly.collected
                 and self._player.rect.colliderect(
-                    seed.rect
+                    butterfly.rect
                 )
             ):
-                seed.collected = True
-                self.seeds += 1
-                self.score += seed.value
+                butterfly.collected = True
 
-        # Colisão com obstáculos
+                # Mantém a compatibilidade com o SQLite
+                self.seeds += 1
+
+                self.score += butterfly.value
+
+        # Verifica colisões com os arbustos
         for obstacle in self._obstacles:
 
             if (
@@ -118,20 +136,28 @@ class Level:
                 self._damage_cooldown = 2.0
                 break
 
-        # Verifica o encerramento da rodada
-        if self.lives <= 0 or self.time_remaining <= 0:
+        # Verifica a derrota
+        if (
+            self.lives <= 0
+            or self.time_remaining <= 0
+        ):
             self.defeat = True
 
+        # Verifica a vitória
         elif self.seeds >= 10:
             self.victory = True
 
     def draw(self, surface):
+        """Renders the gameplay round."""
 
+        # Renderiza o cenário
         self._background.draw(surface)
 
-        for seed in self._collectibles:
-            seed.draw(surface)
+        # Renderiza as borboletas
+        for butterfly in self._collectibles:
+            butterfly.draw(surface)
 
+        # Renderiza os arbustos
         for obstacle in self._obstacles:
             obstacle.draw(surface)
 
@@ -142,6 +168,7 @@ class Level:
         ):
             self._player.draw(surface)
 
+        # Renderiza o HUD personalizado
         self._hud.draw(
             surface,
             self.lives,
