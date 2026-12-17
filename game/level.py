@@ -1,7 +1,6 @@
-"""Gameplay level and round rules."""
-
 import pygame
 
+from game.audio_manager import AudioManager
 from game.background import Background
 from game.entity_factory import EntityFactory
 from game.hud import HUD
@@ -11,7 +10,14 @@ from game.settings import GROUND_Y
 class Level:
     """Manages the current gameplay round."""
 
-    def __init__(self, asset_manager):
+    def __init__(
+        self,
+        asset_manager,
+        audio_manager: AudioManager | None = None
+    ):
+
+        # Compartilha o gerenciador de áudio criado pela classe Game
+        self._audio_manager = audio_manager
 
         # Inicializa o cenário
         self._background = Background(asset_manager)
@@ -73,6 +79,13 @@ class Level:
 
         return self._player
 
+    def _play_sound(self, name: str) -> None:
+        """Plays a gameplay sound when audio is available."""
+
+        # A dependência opcional preserva o funcionamento sem áudio
+        if self._audio_manager is not None:
+            self._audio_manager.play_sound(name)
+
     def update(self, dt):
         """Updates the gameplay round."""
 
@@ -94,6 +107,9 @@ class Level:
         # Captura os comandos do teclado
         keys = pygame.key.get_pressed()
 
+        # Registra o estado antes de processar o comando de salto
+        was_on_ground = self._player.on_ground
+
         self._player.set_movement(
             keys[pygame.K_LEFT] or keys[pygame.K_a],
             keys[pygame.K_RIGHT] or keys[pygame.K_d],
@@ -101,6 +117,10 @@ class Level:
             or keys[pygame.K_UP]
             or keys[pygame.K_w]
         )
+
+        # O Player só sai do chão neste ponto quando aceita um novo salto
+        if was_on_ground and not self._player.on_ground:
+            self._play_sound("jump")
 
         # Atualiza o personagem
         self._player.update(dt)
@@ -123,6 +143,9 @@ class Level:
 
                 self.score += butterfly.value
 
+                # Reproduz uma vez por borboleta capturada
+                self._play_sound("collect")
+
         # Verifica colisões com os arbustos
         for obstacle in self._obstacles:
 
@@ -134,6 +157,10 @@ class Level:
             ):
                 self.lives -= 1
                 self._damage_cooldown = 2.0
+
+                # Reproduz apenas quando uma vida é perdida
+                self._play_sound("damage")
+
                 break
 
         # Verifica a derrota

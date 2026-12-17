@@ -511,7 +511,8 @@ class Game:
             if self._level is None:
 
                 self._level = Level(
-                    self._asset_manager
+                    asset_manager=self._asset_manager,
+                    audio_manager=self._audio_manager
                 )
 
                 self._round_saved = False
