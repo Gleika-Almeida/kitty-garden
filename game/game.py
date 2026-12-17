@@ -1,5 +1,3 @@
-"""Main game controller for Kitty Garden."""
-
 from pathlib import Path
 import sqlite3
 
@@ -8,6 +6,7 @@ import pygame
 from game.ui.screens.result_screen import ResultScreen
 from game.ui.screens.pause_screen import PauseScreen
 from game.asset_manager import AssetManager
+from game.audio_manager import AudioManager
 from game.game_state import GameState
 from game.level import Level
 from game.database.score_repository import ScoreRepository
@@ -53,12 +52,11 @@ class Game:
         # Gerenciamento de assets
         self._asset_manager = AssetManager()
 
+        # Gerenciamento de áudio
+        self._audio_manager = AudioManager()
+
         # Partida atual
         self._level: Level | None = None
-
-        # Interface do menu
-        self._main_menu: MainMenuScreen | None = None
-        self._ranking_screen: RankingScreen | None = None
 
         # Interface gráfica
         self._main_menu: MainMenuScreen | None = None
@@ -291,6 +289,11 @@ class Game:
                 "Game clock was not initialized."
             )
 
+        # Inicializa o áudio sem impedir a execução se estiver indisponível
+        if self._audio_manager.initialize():
+            self._audio_manager.preload_sounds()
+            self._audio_manager.play_music("menu.ogg")
+
         self._running = True
 
         print(f"Starting {GAME_TITLE}...")
@@ -324,6 +327,15 @@ class Game:
             if event.type == pygame.QUIT:
                 self.request_exit()
                 break
+
+            # Controle global de áudio antes dos eventos específicos de tela
+            if (
+                event.type == pygame.KEYDOWN
+                and event.key == pygame.K_F2
+            ):
+                muted = self._audio_manager.toggle_mute()
+                print("Audio muted." if muted else "Audio unmuted.")
+                continue
 
             # Menu principal
             if (
@@ -698,6 +710,34 @@ class Game:
     # State management
     # ==================================================
 
+    def _update_audio_for_state(self, state: GameState) -> None:
+        """Updates audio according to the current state."""
+
+        # Menu e ranking compartilham a mesma música
+        if state in (GameState.MENU, GameState.SCORES):
+            self._audio_manager.play_music("menu.ogg")
+
+        # Inicia ou retoma a música do jardim
+        elif state == GameState.PLAYING:
+            self._audio_manager.play_music("garden.mp3")
+
+        # Pausa a música sem perder a posição atual
+        elif state == GameState.PAUSED:
+            self._audio_manager.pause_music()
+
+        # Interrompe a música e reproduz o efeito de resultado
+        elif state == GameState.VICTORY:
+            self._audio_manager.stop_music()
+            self._audio_manager.play_sound("victory")
+
+        elif state == GameState.DEFEAT:
+            self._audio_manager.stop_music()
+            self._audio_manager.play_sound("defeat")
+
+        # Interrompe a música ao encerrar a aplicação
+        elif state == GameState.EXIT:
+            self._audio_manager.stop_music()
+
     def change_state(self, state: GameState) -> None:
         """Changes the current game state."""
 
@@ -728,6 +768,9 @@ class Game:
                 GameState.DEFEAT
         ):
             self._result_screen = None
+
+        # Sincroniza o áudio somente ao mudar de estado
+        self._update_audio_for_state(state)
 
         print(
             f"State changed: "
@@ -766,6 +809,9 @@ class Game:
         self._title_font = None
         self._subtitle_font = None
         self._body_font = None
+
+        # Libera o áudio antes do encerramento do Pygame
+        self._audio_manager.shutdown()
 
         self._asset_manager.clear_cache()
 
