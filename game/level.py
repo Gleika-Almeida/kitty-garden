@@ -4,10 +4,12 @@ import pygame
 
 from game.audio_manager import AudioManager
 from game.background import Background
+from game.camera import Camera
 from game.entity_factory import EntityFactory
 from game.hud import HUD
 from game.particles import ParticleSystem
 from game.scenarios.scenario import DEFAULT_SCENARIOS, Scenario
+from game.settings import WINDOW_WIDTH
 
 
 class Level:
@@ -30,6 +32,9 @@ class Level:
             else scenario
         )
 
+        # Cria uma câmera própria para cada fase.
+        self._camera = Camera(self._scenario.world_width, WINDOW_WIDTH)
+
         # Inicializa o cenário com sua imagem específica.
         self._background = Background(
             asset_manager,
@@ -40,7 +45,8 @@ class Level:
         # Cria o personagem
         self._player = EntityFactory.create(
             "player",
-            asset_manager=asset_manager
+            asset_manager=asset_manager,
+            world_width=self._scenario.world_width
         )
 
         # Inicializa a interface da partida
@@ -138,8 +144,9 @@ class Level:
         # Atualiza o personagem
         self._player.update(dt)
 
-        # Atualiza a profundidade do cenário com o movimento do personagem.
-        self._background.update(dt, self._player.rect.centerx)
+        # A câmera acompanha o personagem e controla o parallax do cenário.
+        self._camera.follow(self._player.rect.centerx)
+        self._background.update(dt, self._camera.x)
 
         # Atualiza as borboletas e verifica a captura
         for butterfly in self._collectibles:
@@ -195,26 +202,29 @@ class Level:
     def draw(self, surface):
         """Renders the gameplay round."""
 
+        # O deslocamento é aplicado apenas no desenho das entidades.
+        camera_x = self._camera.x
+
         # Renderiza o cenário
         self._background.draw(surface)
 
         # Renderiza as borboletas
         for butterfly in self._collectibles:
-            butterfly.draw(surface)
+            butterfly.draw(surface, camera_x)
 
         # Renderiza os arbustos
         for obstacle in self._obstacles:
-            obstacle.draw(surface)
+            obstacle.draw(surface, camera_x)
 
         # Pisca temporariamente após receber dano
         if (
             self._damage_cooldown <= 0
             or int(self._damage_cooldown * 10) % 2 == 0
         ):
-            self._player.draw(surface)
+            self._player.draw(surface, camera_x)
 
         # Desenha os efeitos sobre o cenário e abaixo do HUD.
-        self._particles.draw(surface)
+        self._particles.draw(surface, camera_x)
 
         # Renderiza o HUD personalizado
         self._hud.draw(

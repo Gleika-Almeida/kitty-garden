@@ -142,7 +142,7 @@ class ParticleSystem:
         """Clears all active visual effects."""
         self._particles.clear()
 
-    def draw(self, surface: pygame.Surface) -> None:
+    def draw(self, surface: pygame.Surface, camera_x: int = 0) -> None:
         """Draws fading particles on a reusable transparent surface."""
         if not self._particles:
             return
@@ -156,13 +156,16 @@ class ParticleSystem:
         self._overlay.fill((0, 0, 0, 0))
 
         for particle in self._particles:
-            self._draw_particle(self._overlay, particle)
+            self._draw_particle(self._overlay, particle, camera_x)
 
         surface.blit(self._overlay, (0, 0))
 
     @staticmethod
-    def _draw_particle(surface: pygame.Surface, particle: Particle) -> None:
-        x, y = round(particle.x), round(particle.y)
+    def _draw_particle(
+        surface: pygame.Surface, particle: Particle, camera_x: int = 0
+    ) -> None:
+        # Partículas permanecem ligadas à posição original no mundo.
+        x, y = round(particle.x) - camera_x, round(particle.y)
         radius = max(1, particle.radius)
         color = (*particle.color, particle.alpha)
 

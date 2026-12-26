@@ -1,4 +1,4 @@
-"""Game environment rendering with optional parallax layers."""
+"""Scrolling environment rendering with optional parallax layers."""
 
 from pathlib import Path
 
@@ -18,7 +18,7 @@ from game.settings import (
 
 
 class Background:
-    """Renders the environment using layers or a static fallback."""
+    """Renders the environment using layers or a scrolling fallback."""
 
     def __init__(
         self,
@@ -26,10 +26,10 @@ class Background:
         image_path: Path | None = None,
         layers: tuple[LayerSpec, ...] = ()
     ):
-        self._image = None
+        self._fallback_layer: ParallaxLayer | None = None
         self._layers: list[ParallaxLayer] = []
         self._elapsed = 0.0
-        self._player_offset = 0.0
+        self._camera_x = 0.0
 
         path = (
             BACKGROUND_IMAGE_PATH
@@ -47,12 +47,15 @@ class Background:
 
             print(f"Parallax fallback: {path.parent.name}")
 
-        # Preserva a imagem completa como alternativa segura.
+        # Mesmo sem camadas válidas, a imagem completa acompanha a câmera.
         if path.is_file():
-            self._image = asset_manager.load_image(
-                path,
-                WINDOW_SIZE
-            )
+            try:
+                image = asset_manager.load_image(path, WINDOW_SIZE)
+                self._fallback_layer = ParallaxLayer(
+                    image, LayerSpec(path, scroll_factor=1.0), WINDOW_SIZE
+                )
+            except (pygame.error, OSError, ValueError) as error:
+                print(f"Background asset error: {error}")
 
     @property
     def parallax_enabled(self) -> bool:
@@ -110,21 +113,10 @@ class Background:
             print(f"Parallax asset error: {error}")
             return []
 
-    def update(self, dt: float, player_x: float) -> None:
-        """Updates background motion only during active gameplay."""
-        if not self._layers:
-            return
-
-        # dt é medido em segundos, mantendo o movimento independente do FPS.
+    def update(self, dt: float, camera_x: float) -> None:
+        """Updates elapsed time and the camera position."""
         self._elapsed += max(0.0, dt)
-
-        half_width = WINDOW_WIDTH / 2
-
-        # Normaliza a posição horizontal do gatinho entre -1 e 1.
-        self._player_offset = max(
-            -1.0,
-            min(1.0, (player_x - half_width) / half_width)
-        )
+        self._camera_x = camera_x
 
     def draw(self, surface):
         if self._layers:
@@ -134,12 +126,15 @@ class Background:
             for layer in self._layers:
                 layer.draw(
                     surface,
-                    self._player_offset,
+                    self._camera_x,
                     self._elapsed
                 )
 
-        elif self._image is not None:
-            surface.blit(self._image, (0, 0))
+        elif self._fallback_layer is not None:
+            surface.fill(SKY_BLUE)
+            self._fallback_layer.draw(
+                surface, self._camera_x, self._elapsed
+            )
 
         else:
             # Mantém o cenário simples caso a composição também esteja ausente.

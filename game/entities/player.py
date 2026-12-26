@@ -24,7 +24,7 @@ from game.settings import (
 class Player(Entity):
     """Controls Kitty movement and animations."""
 
-    def __init__(self, asset_manager=None):
+    def __init__(self, asset_manager=None, world_width: int = WINDOW_WIDTH):
         super().__init__(
             PLAYER_START_X,
             GROUND_Y - PLAYER_HEIGHT,
@@ -32,6 +32,10 @@ class Player(Entity):
             PLAYER_HEIGHT
         )
 
+        if world_width < PLAYER_WIDTH:
+            raise ValueError("World width must fit the player.")
+
+        self._world_width = world_width
         self._velocity = pygame.Vector2(0, 0)
         self._direction = 0
         self._facing_right = True
@@ -129,12 +133,12 @@ class Player(Entity):
         self._velocity.y += GRAVITY * dt
         self._position.y += self._velocity.y * dt
 
-        # Limites da janela
+        # Limites do mundo, que agora é maior que a janela
         self._position.x = max(
             0,
             min(
                 self._position.x,
-                WINDOW_WIDTH - PLAYER_WIDTH
+                self._world_width - PLAYER_WIDTH
             )
         )
 
@@ -191,7 +195,9 @@ class Player(Entity):
                     self._frame_index + 1
                 ) % len(frames)
 
-    def draw(self, surface):
+    def draw(self, surface, camera_x: int = 0):
+        # A área de colisão permanece no mundo; apenas o desenho muda.
+        screen_rect = self._rect.move(-camera_x, 0)
         frames = self._animations.get(
             self._animation, []
         )
@@ -208,7 +214,7 @@ class Player(Entity):
             ]
 
             rect = image.get_rect(
-                midbottom=self._rect.midbottom
+                midbottom=screen_rect.midbottom
             )
 
             surface.blit(image, rect)
@@ -216,10 +222,10 @@ class Player(Entity):
         else:
             # Personagem alternativo
             pygame.draw.ellipse(
-                surface, CREAM, self._rect
+                surface, CREAM, screen_rect
             )
 
-            x, y = self._rect.center
+            x, y = screen_rect.center
 
             pygame.draw.circle(
                 surface, FOREST_GREEN,

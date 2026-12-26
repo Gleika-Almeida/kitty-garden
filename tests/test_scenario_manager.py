@@ -48,11 +48,17 @@ class TestScenarioManager(unittest.TestCase):
                 self.assertEqual(len(scenario.obstacle_positions), 2)
                 self.assertEqual(scenario.background_path.name, "background.png")
                 self.assertEqual(len(set(scenario.butterfly_positions)), 10)
+                self.assertGreater(scenario.world_width, WINDOW_WIDTH)
+                self.assertGreater(max(x for x, _ in scenario.butterfly_positions),
+                                   2 * WINDOW_WIDTH)
+                self.assertGreater(min(abs(x - obstacle)
+                                       for x, _ in scenario.butterfly_positions
+                                       for obstacle in scenario.obstacle_positions), 60)
                 for x, y in scenario.butterfly_positions:
-                    self.assertTrue(0 < x < WINDOW_WIDTH)
+                    self.assertTrue(0 < x < scenario.world_width)
                     self.assertTrue(0 < y < GROUND_Y)
                 for x in scenario.obstacle_positions:
-                    self.assertTrue(0 < x < WINDOW_WIDTH)
+                    self.assertTrue(0 < x < scenario.world_width)
 
     def test_scenario_configuration_is_immutable(self) -> None:
         with self.assertRaises(FrozenInstanceError):

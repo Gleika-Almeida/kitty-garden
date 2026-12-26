@@ -31,5 +31,5 @@ class Entity(ABC):
         pass
 
     @abstractmethod
-    def draw(self, surface):
+    def draw(self, surface, camera_x: int = 0):
         pass

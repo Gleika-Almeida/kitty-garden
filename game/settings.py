@@ -8,6 +8,9 @@ GAME_TITLE: Final[str] = "Kitty Garden"
 WINDOW_WIDTH: Final[int] = 960
 WINDOW_HEIGHT: Final[int] = 540
 
+# Cada fase possui três larguras de janela para exploração horizontal.
+WORLD_WIDTH: Final[int] = WINDOW_WIDTH * 3
+
 WINDOW_SIZE: Final[tuple[int, int]] = (
     WINDOW_WIDTH,
     WINDOW_HEIGHT

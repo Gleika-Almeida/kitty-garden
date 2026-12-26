@@ -97,13 +97,15 @@ class Obstacle(Entity):
 
         pass
 
-    def draw(self, surface: pygame.Surface) -> None:
+    def draw(self, surface: pygame.Surface, camera_x: int = 0) -> None:
         """Renders the bush obstacle."""
+
+        screen_rect = self.rect.move(-camera_x, 0)
 
         if self._image is not None:
 
             image_rect = self._image.get_rect(
-                midbottom=self.rect.midbottom
+                midbottom=screen_rect.midbottom
             )
 
             surface.blit(
@@ -116,5 +118,5 @@ class Obstacle(Entity):
             pygame.draw.ellipse(
                 surface,
                 FOREST_GREEN,
-                self.rect
+                screen_rect
             )

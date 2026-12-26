@@ -1,4 +1,4 @@
-"""Horizontal parallax rendering for a fixed-size game window."""
+"""Seam-covering horizontal parallax for a side-scrolling viewport."""
 
 import math
 
@@ -8,7 +8,7 @@ from game.scenarios.scenario import LayerSpec
 
 
 class ParallaxLayer:
-    """Renders a single layer with bounded movement and overscan."""
+    """Draws repeating, mirrored tiles at a fraction of the camera speed."""
 
     def __init__(
         self,
@@ -17,47 +17,48 @@ class ParallaxLayer:
         window_size: tuple[int, int]
     ) -> None:
         self._spec = spec
-        width, height = window_size
+        self._tile_width, _ = window_size
 
-        # Margem horizontal evita expor bordas durante o movimento.
-        self._padding = math.ceil(
-            abs(spec.player_shift) + abs(spec.drift_amplitude)
-        )
-
-        size = (width + 2 * self._padding, height)
-
-        # Redimensiona apenas na criação da camada, nunca a cada quadro.
+        # Mantém a mesma escala vertical do background original.
         self._image = (
-            image
-            if image.get_size() == size
-            else pygame.transform.smoothscale(image, size)
+            image if image.get_size() == window_size
+            else pygame.transform.smoothscale(image, window_size)
         )
 
-    def offset_at(self, player_offset: float, elapsed: float) -> int:
-        """Calculates the horizontal drawing position."""
-        normalized = max(-1.0, min(1.0, player_offset))
+        # Alterna a orientação para que as bordas vizinhas coincidam.
+        # A transformação acontece uma única vez, não a cada quadro.
+        self._mirrored = (
+            pygame.transform.flip(self._image, True, False)
+            if spec.scroll_factor or spec.drift_amplitude
+            else self._image
+        )
 
-        # Objetos distantes se deslocam contra o movimento do jogador.
-        movement = -normalized * self._spec.player_shift
+    def scroll_at(self, camera_x: float, elapsed: float) -> int:
+        """Returns the layer scroll in world pixels, before tiling."""
+        displacement = camera_x * self._spec.scroll_factor
 
-        # Nuvens e estrelas possuem uma oscilação ambiental suave.
-        if self._spec.drift_amplitude and self._spec.drift_period > 0:
+        # Movimento ambiental independente do gatinho.
+        if self._spec.drift_amplitude:
             phase = math.tau * elapsed / self._spec.drift_period
-            movement += self._spec.drift_amplitude * math.sin(phase)
+            displacement += self._spec.drift_amplitude * math.sin(phase)
 
-        # Limita a posição às margens da imagem.
-        return -self._padding + round(
-            max(-self._padding, min(self._padding, movement))
-        )
+        return round(displacement)
 
     def draw(
         self,
         surface: pygame.Surface,
-        player_offset: float,
+        camera_x: float,
         elapsed: float
     ) -> None:
-        """Draws the layer on the target surface."""
-        surface.blit(
-            self._image,
-            (self.offset_at(player_offset, elapsed), 0)
+        """Draws all tiles required to cover the visible width."""
+        tile_index, remainder = divmod(
+            self.scroll_at(camera_x, elapsed), self._tile_width
         )
+        x = -remainder
+
+        # O módulo funciona nos dois sentidos, inclusive deslocamento negativo.
+        while x < self._tile_width:
+            image = self._mirrored if tile_index % 2 else self._image
+            surface.blit(image, (x, 0))
+            x += self._tile_width
+            tile_index += 1

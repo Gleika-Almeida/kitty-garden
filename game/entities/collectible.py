@@ -189,7 +189,7 @@ class Collectible(Entity):
         # Atualiza a área de colisão
         self._sync_rect()
 
-    def draw(self, surface):
+    def draw(self, surface, camera_x: int = 0):
         """Draws the animated butterfly."""
 
         if self.collected:
@@ -204,19 +204,19 @@ class Collectible(Entity):
             frame = self._frames[frame_index]
 
             rect = frame.get_rect(
-                center=self.rect.center
+                center=self.rect.move(-camera_x, 0).center
             )
 
             surface.blit(frame, rect)
 
         else:
 
-            self._draw_fallback(surface)
+            self._draw_fallback(surface, camera_x)
 
-    def _draw_fallback(self, surface):
+    def _draw_fallback(self, surface, camera_x: int = 0):
         """Draws a butterfly when the asset is absent."""
 
-        x, y = self.rect.center
+        x, y = self.rect.move(-camera_x, 0).center
 
         # Asas
         pygame.draw.ellipse(
