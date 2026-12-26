@@ -1,10 +1,13 @@
+"""Gameplay level and round rules."""
+
 import pygame
 
 from game.audio_manager import AudioManager
 from game.background import Background
 from game.entity_factory import EntityFactory
 from game.hud import HUD
-from game.settings import GROUND_Y
+from game.particles import ParticleSystem
+from game.scenarios.scenario import DEFAULT_SCENARIOS, Scenario
 
 
 class Level:
@@ -13,14 +16,26 @@ class Level:
     def __init__(
         self,
         asset_manager,
-        audio_manager: AudioManager | None = None
+        audio_manager: AudioManager | None = None,
+        scenario: Scenario | None = None
     ):
 
         # Compartilha o gerenciador de áudio criado pela classe Game
         self._audio_manager = audio_manager
 
-        # Inicializa o cenário
-        self._background = Background(asset_manager)
+        # Seleciona a configuração do cenário atual.
+        self._scenario = (
+            DEFAULT_SCENARIOS[0]
+            if scenario is None
+            else scenario
+        )
+
+        # Inicializa o cenário com sua imagem específica.
+        self._background = Background(
+            asset_manager,
+            image_path=self._scenario.background_path,
+            layers=self._scenario.layers
+        )
 
         # Cria o personagem
         self._player = EntityFactory.create(
@@ -30,6 +45,9 @@ class Level:
 
         # Inicializa a interface da partida
         self._hud = HUD(asset_manager)
+
+        # Cria os efeitos visuais exclusivos desta rodada.
+        self._particles = ParticleSystem()
 
         # Configurações iniciais da rodada
         self.lives = 3
@@ -43,26 +61,12 @@ class Level:
         # Proteção temporária após receber dano
         self._damage_cooldown = 0.0
 
-        # Posições das dez borboletas
-        positions = [
-            (190, GROUND_Y - 40),
-            (260, GROUND_Y - 105),
-            (330, GROUND_Y - 40),
-            (400, GROUND_Y - 115),
-            (470, GROUND_Y - 40),
-            (540, GROUND_Y - 115),
-            (610, GROUND_Y - 40),
-            (680, GROUND_Y - 105),
-            (750, GROUND_Y - 40),
-            (850, GROUND_Y - 105)
-        ]
-
         # Cria as borboletas utilizando Simple Factory
         self._collectibles = [
             EntityFactory.create(
                 "collectible", x=x, y=y
             )
-            for x, y in positions
+            for x, y in self._scenario.butterfly_positions
         ]
 
         # Cria dois arbustos
@@ -70,8 +74,13 @@ class Level:
             EntityFactory.create(
                 "obstacle", x=x
             )
-            for x in (300, 650)
+            for x in self._scenario.obstacle_positions
         ]
+
+    @property
+    def scenario(self) -> Scenario:
+        """Returns the configuration of the current round."""
+        return self._scenario
 
     @property
     def player(self):
@@ -91,6 +100,9 @@ class Level:
 
         if self.victory or self.defeat:
             return
+
+        # Atualiza e remove partículas antigas durante a partida.
+        self._particles.update(dt)
 
         # Atualiza o cronômetro
         self.time_remaining = max(
@@ -121,9 +133,13 @@ class Level:
         # O Player só sai do chão neste ponto quando aceita um novo salto
         if was_on_ground and not self._player.on_ground:
             self._play_sound("jump")
+            self._particles.emit_jump(self._player.rect.midbottom)
 
         # Atualiza o personagem
         self._player.update(dt)
+
+        # Atualiza a profundidade do cenário com o movimento do personagem.
+        self._background.update(dt, self._player.rect.centerx)
 
         # Atualiza as borboletas e verifica a captura
         for butterfly in self._collectibles:
@@ -145,6 +161,7 @@ class Level:
 
                 # Reproduz uma vez por borboleta capturada
                 self._play_sound("collect")
+                self._particles.emit_collect(butterfly.rect.center)
 
         # Verifica colisões com os arbustos
         for obstacle in self._obstacles:
@@ -160,6 +177,7 @@ class Level:
 
                 # Reproduz apenas quando uma vida é perdida
                 self._play_sound("damage")
+                self._particles.emit_damage(self._player.rect.center)
 
                 break
 
@@ -171,7 +189,7 @@ class Level:
             self.defeat = True
 
         # Verifica a vitória
-        elif self.seeds >= 10:
+        elif self.seeds >= len(self._collectibles):
             self.victory = True
 
     def draw(self, surface):
@@ -194,6 +212,9 @@ class Level:
             or int(self._damage_cooldown * 10) % 2 == 0
         ):
             self._player.draw(surface)
+
+        # Desenha os efeitos sobre o cenário e abaixo do HUD.
+        self._particles.draw(surface)
 
         # Renderiza o HUD personalizado
         self._hud.draw(

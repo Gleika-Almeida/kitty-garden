@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from pathlib import Path
 import sqlite3
 
@@ -9,6 +10,7 @@ from game.asset_manager import AssetManager
 from game.audio_manager import AudioManager
 from game.game_state import GameState
 from game.level import Level
+from game.scenarios.scenario_manager import ScenarioManager
 from game.database.score_repository import ScoreRepository
 from game.ui.screens.main_menu_screen import MainMenuScreen
 from game.ui.screens.ranking_screen import RankingScreen
@@ -54,6 +56,9 @@ class Game:
 
         # Gerenciamento de áudio
         self._audio_manager = AudioManager()
+
+        # Gerencia a progressão contínua dos jardins
+        self._scenario_manager = ScenarioManager()
 
         # Partida atual
         self._level: Level | None = None
@@ -155,9 +160,9 @@ class Game:
             title_font=self._title_font,
             subtitle_font=self._subtitle_font,
             body_font=self._body_font,
-            on_start=self._start_game,
-            on_ranking=self._open_ranking,
-            on_exit=self.request_exit
+            on_start=self._with_click_sound(self._start_game),
+            on_ranking=self._with_click_sound(self._open_ranking),
+            on_exit=self._with_click_sound(self.request_exit)
         )
 
 
@@ -178,8 +183,8 @@ class Game:
             asset_manager=self._asset_manager,
             title_font=self._title_font,
             body_font=self._body_font,
-            on_restart=self._start_game,
-            on_menu=self._return_to_menu,
+            on_restart=self._with_click_sound(self._start_game),
+            on_menu=self._with_click_sound(self._return_to_menu),
             victory=self._state == GameState.VICTORY,
             score=self._level.score,
             seeds=self._level.seeds,
@@ -203,9 +208,25 @@ class Game:
             asset_manager=self._asset_manager,
             title_font=self._title_font,
             body_font=self._body_font,
-            on_resume=self._resume_game,
-            on_menu=self._return_to_menu
+            on_resume=self._with_click_sound(self._resume_game),
+            on_menu=self._with_click_sound(self._return_to_menu)
         )
+
+    def _with_click_sound(
+        self,
+        action: Callable[[], None]
+    ) -> Callable[[], None]:
+        """Wraps a UI action with its sound effect."""
+
+        def wrapped_action() -> None:
+
+            # Reproduz o som apenas ao ativar uma ação da interface
+            self._audio_manager.play_sound("click")
+
+            # Preserva o comportamento original do botão
+            action()
+
+        return wrapped_action
 
     def _resume_game(self) -> None:
         """Resumes the current round."""
@@ -264,7 +285,7 @@ class Game:
             asset_manager=self._asset_manager,
             title_font=self._title_font,
             body_font=self._body_font,
-            on_back=self._return_to_menu
+            on_back=self._with_click_sound(self._return_to_menu)
         )
 
     def _return_to_menu(self) -> None:
@@ -510,10 +531,15 @@ class Game:
 
             if self._level is None:
 
+                scenario = self._scenario_manager.current
+
                 self._level = Level(
                     asset_manager=self._asset_manager,
-                    audio_manager=self._audio_manager
+                    audio_manager=self._audio_manager,
+                    scenario=scenario
                 )
+
+                print(f"Current scenario: {scenario.name}")
 
                 self._round_saved = False
 
@@ -527,6 +553,11 @@ class Game:
             elif self._level.victory:
 
                 self._save_round_result()
+
+                # Prepara o próximo jardim sem modificar a rodada concluída.
+                next_scenario = self._scenario_manager.advance()
+                print(f"Next scenario: {next_scenario.name}")
+
                 self.change_state(GameState.VICTORY)
 
     # ==================================================
