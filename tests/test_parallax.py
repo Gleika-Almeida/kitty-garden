@@ -10,7 +10,7 @@ import pygame
 from game.background import Background
 from game.parallax import ParallaxLayer
 from game.scenarios.scenario import DEFAULT_SCENARIOS, LayerSpec
-from game.settings import WINDOW_SIZE, WINDOW_WIDTH
+from game.settings import GROUND_Y, WINDOW_SIZE, WINDOW_WIDTH
 
 
 class TestParallaxLayer(unittest.TestCase):
@@ -83,6 +83,51 @@ class TestParallaxLayer(unittest.TestCase):
             self.create_layer(drift_period=0)
 
 
+    def test_repeat_tiles_keep_original_orientation(self) -> None:
+        layer = self.create_layer(scroll_factor=1.0, repeat_mode="repeat")
+        surface = pygame.Surface(self.image.get_size())
+        for offset in (-8, 8, 16):
+            layer.draw(surface, offset, 0)
+            self.assertEqual(pygame.image.tobytes(surface, "RGB"),
+                             pygame.image.tobytes(self.image, "RGB"))
+
+    def test_repeat_layers_never_flip(self) -> None:
+        with patch("game.parallax.pygame.transform.flip") as flip:
+            self.create_layer(scroll_factor=0.5, repeat_mode="repeat")
+            flip.assert_not_called()
+
+    def test_continuous_cloud_drift_works_at_rest_and_with_camera(self) -> None:
+        layer = self.create_layer(scroll_factor=0.1, drift_speed=-7)
+        self.assertEqual(layer.scroll_at(0, 4), -28)
+        self.assertEqual(layer.scroll_at(100, 4), -18)
+        self.assertEqual(layer.scroll_at(100, 8), -46)
+
+    def test_ground_moves_to_physics_line_without_bottom_gap(self) -> None:
+        image = pygame.Surface(WINDOW_SIZE, pygame.SRCALPHA)
+        image.fill((110, 190, 230, 255), (0, 478, 960, 62))
+        original = pygame.image.tobytes(image, "RGBA")
+        layer = ParallaxLayer(image, LayerSpec(
+            Path("ground.png"), 1, repeat_mode="repeat",
+            ground_anchor=478 / 540
+        ), WINDOW_SIZE)
+        self.assertEqual(layer._image.get_at((0, GROUND_Y - 1)).a, 0)
+        self.assertEqual(layer._image.get_at((0, GROUND_Y)).a, 255)
+        self.assertEqual(layer._image.get_at((0, 539)).a, 255)
+        self.assertEqual(pygame.image.tobytes(image, "RGBA"), original)
+        self.assertEqual(layer.scroll_at(300, 5), 300)
+
+    def test_invalid_repeat_mode_and_moving_ground_are_rejected(self) -> None:
+        invalid = (
+            dict(repeat_mode="unknown"),
+            dict(scroll_factor=1, ground_anchor=1.1),
+            dict(scroll_factor=0.5, ground_anchor=0.8),
+            dict(scroll_factor=1, ground_anchor=0.8, drift_speed=3),
+        )
+        for kwargs in invalid:
+            with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                self.create_layer(**kwargs)
+
+
 class TestParallaxBackground(unittest.TestCase):
     """Validates layer ordering and scrolling fallback."""
 
@@ -149,13 +194,15 @@ class TestParallaxBackground(unittest.TestCase):
             with self.subTest(scenario=scenario.name):
                 terrain = [
                     spec for spec in scenario.layers
-                    if "ground" in spec.path.name.lower()
-                    or "path" in spec.path.name.lower()
+                    if spec.ground_anchor is not None
                 ]
                 self.assertEqual(len(terrain), 1)
                 self.assertEqual(terrain[0].scroll_factor, 1.0)
                 self.assertEqual(terrain[0].drift_amplitude, 0)
+                self.assertEqual(terrain[0].drift_speed, 0)
+                self.assertIs(terrain[0], scenario.layers[-1])
                 self.assertEqual(scenario.layers[0].scroll_factor, 0.0)
+                self.assertTrue(all(s.repeat_mode == "repeat" for s in scenario.layers))
 
 
 if __name__ == "__main__":
