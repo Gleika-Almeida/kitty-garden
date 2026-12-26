@@ -32,6 +32,8 @@ class Level:
             else scenario
         )
 
+        self._rules = self._scenario.rules
+
         # Cria uma câmera própria para cada fase.
         self._camera = Camera(self._scenario.world_width, WINDOW_WIDTH)
 
@@ -59,18 +61,22 @@ class Level:
         self.lives = 3
         self.score = 0
         self.seeds = 0
-        self.time_remaining = 60.0
+        self.time_remaining = self._rules.time_limit
 
         self.victory = False
         self.defeat = False
 
         # Proteção temporária após receber dano
         self._damage_cooldown = 0.0
+        # Registra contatos ativos para não punir o mesmo toque repetidamente.
+        self._obstacle_contacts: set[int] = set()
 
         # Cria as borboletas utilizando Simple Factory
         self._collectibles = [
             EntityFactory.create(
-                "collectible", x=x, y=y
+                "collectible", x=x, y=y,
+                float_amplitude=self._rules.butterfly_amplitude,
+                float_speed=self._rules.butterfly_speed
             )
             for x, y in self._scenario.butterfly_positions
         ]
@@ -148,16 +154,19 @@ class Level:
         self._camera.follow(self._player.rect.centerx)
         self._background.update(dt, self._camera.x)
 
-        # Atualiza as borboletas e verifica a captura
+        # A margem de captura afeta somente as borboletas, nunca os arbustos.
+        # O Rect físico permanece inalterado.
+        margin = self._rules.capture_margin
+        capture_rect = self._player.rect.inflate(margin * 2, margin * 2)
+
+        # Atualiza as borboletas e verifica a captura.
         for butterfly in self._collectibles:
 
             butterfly.update(dt)
 
             if (
                 not butterfly.collected
-                and self._player.rect.colliderect(
-                    butterfly.rect
-                )
+                and capture_rect.colliderect(butterfly.rect)
             ):
                 butterfly.collected = True
 
@@ -170,23 +179,21 @@ class Level:
                 self._play_sound("collect")
                 self._particles.emit_collect(butterfly.rect.center)
 
-        # Verifica colisões com os arbustos
-        for obstacle in self._obstacles:
+        # Só um novo contato pode causar dano. Permanecer sobre um
+        # arbusto ou atravessá-lo durante a proteção não remove outra vida.
+        contacts = {
+            index
+            for index, obstacle in enumerate(self._obstacles)
+            if self._player.rect.colliderect(obstacle.rect)
+        }
+        new_contacts = contacts - self._obstacle_contacts
+        self._obstacle_contacts = contacts
 
-            if (
-                self._damage_cooldown <= 0
-                and self._player.rect.colliderect(
-                    obstacle.rect
-                )
-            ):
-                self.lives -= 1
-                self._damage_cooldown = 2.0
-
-                # Reproduz apenas quando uma vida é perdida
-                self._play_sound("damage")
-                self._particles.emit_damage(self._player.rect.center)
-
-                break
+        if new_contacts and self._damage_cooldown <= 0:
+            self.lives -= 1
+            self._damage_cooldown = self._rules.damage_cooldown
+            self._play_sound("damage")
+            self._particles.emit_damage(self._player.rect.center)
 
         # Verifica a derrota
         if (

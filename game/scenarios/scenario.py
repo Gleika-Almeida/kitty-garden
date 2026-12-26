@@ -1,8 +1,9 @@
 """Immutable configuration for playable side-scrolling garden scenarios."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
+from game.scenarios.round_rules import RoundRules
 from game.settings import (
     ENCHANTED_GARDEN_DIR,
     SWEET_GARDEN_DIR,
@@ -52,6 +53,7 @@ class Scenario:
     obstacle_positions: tuple[int, ...]
     layers: tuple[LayerSpec, ...] = ()
     world_width: int = WORLD_WIDTH
+    rules: RoundRules = field(default_factory=RoundRules)
 
 
 # As coordenadas agora pertencem ao mundo, não à janela.
@@ -62,17 +64,21 @@ DEFAULT_SCENARIOS: tuple[Scenario, ...] = (
         background_path=ENCHANTED_GARDEN_DIR / "background.png",
         butterfly_positions=(
             (225, GROUND_Y - 40),
-            (480, GROUND_Y - 105),
+            (480, GROUND_Y - 40),
             (705, GROUND_Y - 40),
-            (960, GROUND_Y - 105),
+            (960, GROUND_Y - 120),
             (1215, GROUND_Y - 40),
-            (1460, GROUND_Y - 115),
+            (1460, GROUND_Y - 120),
             (1720, GROUND_Y - 40),
-            (2030, GROUND_Y - 105),
+            (2030, GROUND_Y - 120),
             (2320, GROUND_Y - 40),
-            (2690, GROUND_Y - 105),
+            (2690, GROUND_Y - 40),
         ),
         obstacle_positions=(825, 1880),
+        rules=RoundRules(
+            time_limit=70.0, capture_margin=10, butterfly_amplitude=4.0,
+            butterfly_speed=2.5, damage_cooldown=2.0
+        ),
         # Do fundo para o primeiro plano. Terreno acompanha a câmera 1:1.
         layers=(
             LayerSpec(ENCHANTED_GARDEN_DIR / "layer07_Sky.png",
@@ -96,17 +102,21 @@ DEFAULT_SCENARIOS: tuple[Scenario, ...] = (
         background_path=SWEET_GARDEN_DIR / "background.png",
         butterfly_positions=(
             (210, GROUND_Y - 40),
-            (460, GROUND_Y - 65),
-            (715, GROUND_Y - 105),
+            (460, GROUND_Y - 120),
+            (715, GROUND_Y - 120),
             (980, GROUND_Y - 40),
             (1230, GROUND_Y - 65),
-            (1470, GROUND_Y - 105),
+            (1470, GROUND_Y - 125),
             (1740, GROUND_Y - 40),
-            (2040, GROUND_Y - 105),
+            (2040, GROUND_Y - 120),
             (2380, GROUND_Y - 65),
-            (2690, GROUND_Y - 40),
+            (2690, GROUND_Y - 120),
         ),
         obstacle_positions=(845, 1900),
+        rules=RoundRules(
+            time_limit=60.0, capture_margin=7, butterfly_amplitude=6.0,
+            butterfly_speed=3.5, damage_cooldown=1.75
+        ),
         layers=(
             LayerSpec(SWEET_GARDEN_DIR / "layer06_sky.png",
                       repeat_mode="repeat"),
@@ -127,17 +137,21 @@ DEFAULT_SCENARIOS: tuple[Scenario, ...] = (
         background_path=STARLIGHT_KINGDOM_DIR / "background.png",
         butterfly_positions=(
             (225, GROUND_Y - 65),
-            (470, GROUND_Y - 105),
-            (710, GROUND_Y - 40),
-            (965, GROUND_Y - 115),
+            (470, GROUND_Y - 125),
+            (710, GROUND_Y - 120),
+            (965, GROUND_Y - 125),
             (1220, GROUND_Y - 65),
-            (1490, GROUND_Y - 40),
-            (1740, GROUND_Y - 115),
-            (2070, GROUND_Y - 105),
+            (1490, GROUND_Y - 125),
+            (1740, GROUND_Y - 120),
+            (2070, GROUND_Y - 130),
             (2380, GROUND_Y - 40),
-            (2690, GROUND_Y - 115),
+            (2690, GROUND_Y - 65),
         ),
         obstacle_positions=(800, 1930),
+        rules=RoundRules(
+            time_limit=50.0, capture_margin=4, butterfly_amplitude=10.0,
+            butterfly_speed=4.5, damage_cooldown=1.5
+        ),
         layers=(
             LayerSpec(STARLIGHT_KINGDOM_DIR / "layer09_Sky.png",
                       repeat_mode="repeat"),

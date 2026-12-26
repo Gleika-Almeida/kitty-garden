@@ -112,7 +112,7 @@ PLAYER_START_X: Final[int] = 100
 # Configurações de movimento e física
 PLAYER_SPEED: Final[float] = 260.0
 GRAVITY: Final[float] = 1500.0
-JUMP_SPEED: Final[float] = 580.0
+JUMP_SPEED: Final[float] = 600.0
 
 # ==================================================
 # Character assets

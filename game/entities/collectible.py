@@ -32,7 +32,11 @@ class Collectible(Entity):
     # Cache de imagens compartilhado
     _sprite_cache = None
 
-    def __init__(self, x, y):
+    def __init__(
+        self, x, y,
+        float_amplitude: float = FLOAT_AMPLITUDE,
+        float_speed: float = FLOAT_SPEED
+    ):
 
         super().__init__(
             x,
@@ -48,6 +52,10 @@ class Collectible(Entity):
         # Posição inicial
         self._origin_x = x
         self._origin_y = y
+
+        # Cada jardim define a intensidade do voo das borboletas.
+        self._float_amplitude = float_amplitude
+        self._float_speed = float_speed
 
         # Controle de animação
         self._time = 0.0
@@ -172,9 +180,9 @@ class Collectible(Entity):
         self._position.y = (
             self._origin_y
             + math.sin(
-                self._time * self.FLOAT_SPEED
+                self._time * self._float_speed
                 + self._phase
-            ) * self.FLOAT_AMPLITUDE
+            ) * self._float_amplitude
         )
 
         # Pequeno movimento horizontal

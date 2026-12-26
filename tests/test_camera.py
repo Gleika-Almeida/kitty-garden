@@ -140,7 +140,7 @@ class TestScrollingLevel(unittest.TestCase):
                 surface = pygame.Surface(WINDOW_SIZE)
                 level.draw(surface)
                 level._hud.draw.assert_called_with(
-                    surface, 3, 10, 1, 60.0
+                    surface, 3, 10, 1, scenario.rules.time_limit
                 )
 
     def test_camera_follows_real_movement_and_resets_for_next_scenario(self) -> None:
